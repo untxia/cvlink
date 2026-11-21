@@ -1,7 +1,12 @@
 /**
- * Filtre dur : organisation, disponibilité et distance.
- * Calculé par le CODE, jamais par l'IA : le rayon est une règle absolue.
- * L'IA ne reçoit que les candidats qui passent ce filtre.
+ * Filtre dur : organisation, disponibilité et périmètre.
+ * Calculé par le CODE, jamais par l'IA.
+ *
+ * Le périmètre est choisi par le recruteur à chaque demande :
+ *  - un rayon en km (10, 20, 30, 40, 50 ou une autre valeur) : seuls les candidats du cercle sont examinés ;
+ *  - `null` = aucun périmètre : tous les candidats de l'organisation sont examinés sur leur parcours,
+ *    la distance est seulement calculée pour être AFFICHÉE et n'entre pas dans le classement.
+ * L'IA ne reçoit jamais ni l'adresse, ni les coordonnées, ni la distance.
  */
 
 export interface GeoPoint {
@@ -21,19 +26,42 @@ export interface CandidateGeo {
 
 export interface EligibleCandidate<T extends CandidateGeo = CandidateGeo> {
   candidate: T;
+  /** Distance au lieu de la mission (km) ; null si le candidat ou la mission n'a pas de lieu connu. */
+  distanceKm: number | null;
+}
+
+export interface OutsideCandidate<T extends CandidateGeo = CandidateGeo> {
+  candidate: T;
   distanceKm: number;
 }
 
 export interface EligibilityQuery {
   organisationId: string;
-  /** Lieu de la mission. */
-  center: GeoPoint;
-  radiusKm: number;
-  /** Plafond de sécurité (le prototype plafonne à 20 km ; une organisation peut le régler). */
-  maxRadiusKm?: number;
+  /** Lieu de la mission. Obligatoire avec un périmètre ; facultatif sans (sert alors à afficher la distance). */
+  center?: GeoPoint | null;
+  /** Rayon en km, ou null pour « aucun périmètre ». */
+  radiusKm: number | null;
+  /** Plafond éventuel fixé par l'organisation (null ou absent = pas de plafond). */
+  maxRadiusKm?: number | null;
   /** Ne garder que les candidats disponibles (par défaut : oui). */
   onlyAvailable?: boolean;
 }
+
+export interface EligibilityResult<T extends CandidateGeo = CandidateGeo> {
+  /** Candidats à examiner. Avec périmètre : du plus proche au plus éloigné. Sans : ordre d'entrée (le classement se fait ensuite, sur le parcours). */
+  eligible: EligibleCandidate<T>[];
+  /** Candidats hors du cercle, du plus proche au plus éloigné (pour proposer d'élargir). Toujours vide sans périmètre. */
+  outside: OutsideCandidate<T>[];
+  /** Candidats sans lieu connu : écartés avec un périmètre (on ne devine pas), examinés sans périmètre. */
+  unknownLocation: number;
+}
+
+/** Rayons proposés dans l'interface. Une autre valeur reste possible. */
+export const RADIUS_PRESETS_KM = [10, 20, 30, 40, 50] as const;
+/** Paliers utilisés pour suggérer un élargissement. */
+const WIDEN_STEPS_KM = [10, 20, 30, 40, 50, 75, 100, 150, 200];
+/** Garde-fou contre une saisie absurde ; « aucun périmètre » se dit avec null, pas avec un très grand nombre. */
+export const MAX_RADIUS_INPUT_KM = 1000;
 
 const EARTH_RADIUS_KM = 6371.0088;
 
@@ -61,33 +89,86 @@ export function haversineKm(a: GeoPoint, b: GeoPoint): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+function checkRadius(radiusKm: number | null, maxRadiusKm: number | null | undefined): void {
+  if (radiusKm === null) return;
+  if (!Number.isFinite(radiusKm) || radiusKm <= 0 || radiusKm > MAX_RADIUS_INPUT_KM) {
+    throw new RangeError(`Rayon invalide : indiquez entre 1 et ${MAX_RADIUS_INPUT_KM} km, ou aucun périmètre.`);
+  }
+  if (maxRadiusKm != null && radiusKm > maxRadiusKm) {
+    throw new RangeError(`Rayon de ${radiusKm} km supérieur au plafond fixé par l'organisation (${maxRadiusKm} km).`);
+  }
+}
+
 /**
- * Candidats de l'organisation, disponibles, dans le rayon, du plus proche au plus éloigné.
- * - un candidat d'une autre organisation n'est JAMAIS retourné ;
- * - un candidat sans coordonnées valides est exclu (on ne devine pas) ;
- * - un rayon invalide ou supérieur au plafond lève une erreur au lieu d'être corrigé en silence.
+ * Sépare les candidats de l'organisation en : à examiner, hors périmètre, sans lieu connu.
+ * - un candidat d'une autre organisation n'est JAMAIS retourné ni compté ;
+ * - un rayon invalide ou au-dessus du plafond lève une erreur au lieu d'être corrigé en silence ;
+ * - sans périmètre, aucun candidat n'est écarté pour une raison de lieu.
  */
+export function searchScope<T extends CandidateGeo>(
+  candidates: readonly T[],
+  query: EligibilityQuery,
+): EligibilityResult<T> {
+  const { organisationId, center = null, radiusKm, maxRadiusKm = null, onlyAvailable = true } = query;
+
+  if (!organisationId) throw new Error("Organisation obligatoire.");
+  checkRadius(radiusKm, maxRadiusKm);
+  if (radiusKm !== null && !isValidPoint(center)) {
+    throw new RangeError("Lieu de la mission invalide : obligatoire avec un périmètre.");
+  }
+  if (center !== null && !isValidPoint(center)) throw new RangeError("Lieu de la mission invalide.");
+
+  const eligible: EligibleCandidate<T>[] = [];
+  const outside: OutsideCandidate<T>[] = [];
+  let unknownLocation = 0;
+
+  for (const candidate of candidates) {
+    if (candidate.organisationId !== organisationId) continue;
+    if (onlyAvailable && !candidate.disponible) continue;
+    const distanceKm = center && isValidPoint(candidate.point) ? haversineKm(center, candidate.point) : null;
+    if (!isValidPoint(candidate.point)) unknownLocation++;
+
+    if (radiusKm === null) {
+      eligible.push({ candidate, distanceKm });
+    } else if (distanceKm === null) {
+      continue; // lieu inconnu : on ne devine pas
+    } else if (distanceKm <= radiusKm) {
+      eligible.push({ candidate, distanceKm });
+    } else {
+      outside.push({ candidate, distanceKm });
+    }
+  }
+
+  if (radiusKm !== null) eligible.sort((x, y) => (x.distanceKm as number) - (y.distanceKm as number));
+  outside.sort((x, y) => x.distanceKm - y.distanceKm);
+  return { eligible, outside, unknownLocation };
+}
+
+/** Candidats à examiner (raccourci de `searchScope`). */
 export function filterEligible<T extends CandidateGeo>(
   candidates: readonly T[],
   query: EligibilityQuery,
 ): EligibleCandidate<T>[] {
-  const { organisationId, center, radiusKm, maxRadiusKm = 20, onlyAvailable = true } = query;
+  return searchScope(candidates, query).eligible;
+}
 
-  if (!organisationId) throw new Error("Organisation obligatoire.");
-  if (!isValidPoint(center)) throw new RangeError("Lieu de la mission invalide.");
-  if (!Number.isFinite(radiusKm) || radiusKm <= 0) throw new RangeError("Rayon invalide.");
-  if (radiusKm > maxRadiusKm) {
-    throw new RangeError(`Rayon de ${radiusKm} km supérieur au plafond autorisé (${maxRadiusKm} km).`);
+/**
+ * Plus petit palier « rond » qui fait entrer au moins un candidat de plus, avec le nombre gagné.
+ * null s'il n'y a personne au-delà, ou si le plafond de l'organisation l'interdit.
+ */
+export function suggestWiderRadius(
+  currentKm: number,
+  outside: readonly { distanceKm: number }[],
+  maxRadiusKm: number | null = null,
+): { radiusKm: number; added: number } | null {
+  if (!outside.length) return null;
+  const nearest = Math.min(...outside.map((o) => o.distanceKm));
+  let radiusKm = WIDEN_STEPS_KM.find((s) => s > currentKm && s >= nearest) ?? Math.ceil(nearest / 10) * 10;
+  if (radiusKm > MAX_RADIUS_INPUT_KM) radiusKm = MAX_RADIUS_INPUT_KM;
+  if (maxRadiusKm != null && radiusKm > maxRadiusKm) {
+    if (nearest > maxRadiusKm) return null;
+    radiusKm = maxRadiusKm;
   }
-
-  const out: EligibleCandidate<T>[] = [];
-  for (const candidate of candidates) {
-    if (candidate.organisationId !== organisationId) continue;
-    if (onlyAvailable && !candidate.disponible) continue;
-    if (!isValidPoint(candidate.point)) continue;
-    const distanceKm = haversineKm(center, candidate.point);
-    if (distanceKm <= radiusKm) out.push({ candidate, distanceKm });
-  }
-  out.sort((x, y) => x.distanceKm - y.distanceKm);
-  return out;
+  const added = outside.filter((o) => o.distanceKm <= radiusKm).length;
+  return added ? { radiusKm, added } : null;
 }

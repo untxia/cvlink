@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Périmètre au choix et carte
+
+- Prototype : périmètre choisi par le recruteur à chaque demande (10, 20, 30, 40, 50 km, autre valeur, ou aucun périmètre) ; plus de plafond à 20 km.
+- Sans périmètre : tous les candidats sont examinés sur leur parcours ; la distance est seulement affichée.
+- Avec périmètre : nombre de candidats au-delà et bouton « Élargir à N km » ou « Sans périmètre ».
+- Distance au lieu de la mission affichée sur chaque profil proposé (jamais envoyée à l'IA).
+- Carte simplifiée : mission, cercle du périmètre, candidats examinés, hors périmètre et proposés, au niveau de la commune.
+- Serveur : `searchScope` et `suggestWiderRadius` (rayon facultatif, plafond facultatif par société), 13 tests de plus ; schéma : `rayon_defaut_km` et `rayon_max_km` facultatifs.
+- Architecture : abandon de Grok pour un modèle interchangeable ; recherche hybride + variantes du glossaire (RAG Fusion léger) + reranker + tri appris par société.
+
 ## [Non publié] — Apprentissage par société (démo)
 
 - Boutons Garder / Retirer sur chaque profil proposé, avec motif structuré (métier, habilitation, disponibilité, expérience, autre).

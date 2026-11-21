@@ -46,11 +46,13 @@ Présenter des candidats prend du temps et se fait mal :
 | Bloc de mailing copiable dans une messagerie (tableau HTML) | Prototype |
 | Fiche CV résumée au clic sur un prénom | Prototype |
 | Assistant : préparer la fiche d'un candidat depuis un CV brut | Prototype (via l'IA de Claude) |
-| Assistant : répondre à une demande, filtre de distance (20 km maximum dans le prototype) | Prototype (via l'IA de Claude) |
+| Assistant : répondre à une demande, périmètre au choix (10 à 50 km, autre valeur ou aucun), carte, élargissement proposé | Prototype (via l'IA de Claude) |
+| Apprentissage par société : Garder / Retirer avec motif, critères prouvés, glossaire validé, journal | Prototype (mémorisé dans le navigateur) |
+| Socle serveur : nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, périmètre, schéma de base | Fait — voir [`server/`](server/README.md) |
 | Lecture de tous les formats de CV : PDF, scans (OCR), Word, HTML, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) (le prototype lit du texte collé) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
 | Géocodage des adresses (Base Adresse Nationale) | À faire |
-| Serveur avec l'API Grok (xAI) | À faire |
+| Recherche hybride + reranker + tri appris, modèle de langage interchangeable | À faire — voir [architecture](docs/ARCHITECTURE.md) |
 | Comptes, organisations, liens de fiches privés | À faire |
 | Validation RGPD | À faire avant toute donnée réelle |
 
@@ -100,10 +102,12 @@ Source des CV (logiciel de candidatures, dossier, import de fichiers)
    ▼
 Base CVlink (texte des CV + coordonnées géocodées, hébergée en UE)
    │
-   ├─ filtre de distance, de disponibilité, d'organisation   ← code, pas IA
+   ├─ périmètre au choix (rayon ou aucun), disponibilité, organisation   ← code, pas IA
    ▼
-Assistant IA (API Grok, appelée depuis le serveur)
-   │  reçoit des fiches nettoyées, renvoie classement + raisons
+Recherche hybride (mots + sens + glossaire) → reranker → tri appris de la société
+   ▼
+Assistant IA (modèle interchangeable, appelé depuis le serveur)
+   │  reçoit des fiches nettoyées, vérifie les critères, renvoie 5 profils au plus + raisons
    ▼
 Recruteur : relit, ajuste, copie le bloc  →  envoi depuis sa messagerie
 ```

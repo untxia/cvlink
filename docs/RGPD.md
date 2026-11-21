@@ -30,7 +30,7 @@ Quand CVlink est proposé à des organisations clientes, **l'organisation est re
 ## Points à valider avant la mise en service
 
 1. **Base légale** et information des candidats : mention dans le dossier d'inscription ou la politique de confidentialité de l'organisation que le profil peut être présenté à des entreprises clientes sous forme résumée (prénom seul, sans coordonnées). Vérifier si un **consentement** est requis pour une présentation sous forme de lien.
-2. **Prestataire d'IA** (Grok / xAI) : contrat de traitement (DPA), pas d'entraînement sur les données, lieu de traitement, durée de conservation, transferts hors UE. Si les garanties manquent, retirer l'IA du traitement des CV complets ou changer de prestataire.
+2. **Prestataire d'IA** (si le modèle de langage n'est pas auto-hébergé) : contrat de traitement (DPA), pas d'entraînement sur les données, lieu de traitement, durée de conservation, transferts hors UE. Si les garanties manquent, retirer l'IA du traitement des CV complets ou changer de prestataire.
 3. **Analyse d'impact (AIPD)** : à envisager, le traitement automatisé de profils de candidats étant un cas à risque.
 4. **Durée de conservation** des CV et des liens de fiche (expiration automatique).
 5. **Droits des personnes** : accès, rectification, effacement, opposition — prévoir la suppression d'un candidat de la base et des liens actifs.

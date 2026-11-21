@@ -24,7 +24,7 @@ Après la réponse, le code **assainit** la fiche : bornes de longueur, valeurs 
 
 ## 2. Répondre à une demande de recruteur
 
-**Entrée :** demande en texte libre + lieu + rayon (réglable ; plafonné à 20 km dans le prototype).
+**Entrée :** demande en texte libre + lieu de la mission + périmètre choisi par le recruteur (10, 20, 30, 40, 50 km, une autre valeur, ou **aucun périmètre**). L'IA ne reçoit ni lieu ni distance : sans périmètre, elle juge sur le parcours seul.
 **Étapes :**
 
 1. Le **code** filtre les candidats du rayon et de l'organisation (jamais l'IA).
@@ -45,11 +45,11 @@ Après la réponse, le code **assainit** la fiche : bornes de longueur, valeurs 
 - La réponse est du JSON strict, validé côté code ; toute réponse invalide est rejetée.
 - Aucune action n'est déclenchée par l'IA (pas d'envoi d'e-mail, pas d'écriture dans le logiciel source des CV).
 
-## Passage à Grok (xAI)
+## Modèle de langage en production
 
-Le format d'entrée et de sortie ne change pas. Seul l'appel change : au lieu de `claude.use("sample")`, le serveur appelle l'API de xAI (format compatible avec l'API OpenAI, à confirmer dans leur documentation, ainsi que le nom du modèle).
+Grok n'est plus retenu. Le format d'entrée et de sortie ne change pas ; seul l'appel change : au lieu de `claude.use("sample")`, le serveur appelle un modèle **interchangeable** (auto-hébergé ou fournisseur hébergé en UE), choisi sur le jeu de test. Voir [`ARCHITECTURE.md`](ARCHITECTURE.md#modèle-de-langage--interchangeable).
 
-À obtenir **avant** d'envoyer de vrais CV : contrat de traitement des données (DPA), engagement de non-entraînement sur les données, lieu de traitement, durée de conservation. Voir [`RGPD.md`](RGPD.md).
+Si le modèle est externe, à obtenir **avant** d'envoyer de vrais CV : contrat de traitement des données (DPA), engagement de non-entraînement sur les données, lieu de traitement, durée de conservation. Voir [`RGPD.md`](RGPD.md).
 
 ## Évaluation
 

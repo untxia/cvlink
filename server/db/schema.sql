@@ -21,7 +21,10 @@ create extension if not exists pgcrypto;
 create table if not exists organisations (
   id          uuid primary key default gen_random_uuid(),
   nom         text not null,
-  rayon_max_km integer not null default 20 check (rayon_max_km between 1 and 200),
+  -- Périmètre proposé par défaut dans l'interface (null = « aucun périmètre »). Le recruteur le change à chaque demande.
+  rayon_defaut_km integer default 20 check (rayon_defaut_km between 1 and 1000),
+  -- Plafond éventuel fixé par la société (null = pas de plafond). Ne s'applique pas quand aucun périmètre n'est choisi.
+  rayon_max_km    integer check (rayon_max_km between 1 and 1000),
   cree_le     timestamptz not null default now()
 );
 

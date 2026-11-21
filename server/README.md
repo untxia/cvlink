@@ -9,14 +9,14 @@ Ce dossier ne remplace pas le prototype (`app/`) : il contient les briques qui d
 |---|---|
 | `src/sanitize.ts` | Nettoyage des CV **par le code** : prénom seul, retrait des téléphones, e-mails, liens, adresses, dates de naissance, lignes sans rapport avec le poste, noms de famille, employeurs et lieux connus. Détection de texte caché et de consignes adressées à une IA. Contrôle de sortie (`findResidualPii`). |
 | `src/fiche.ts` | Schéma Zod de la fiche produite par l'assistant. **Rejette** toute fiche qui contient encore une coordonnée ou un nom complet. |
-| `src/distance.ts` | Filtre dur : organisation, disponibilité, rayon (haversine). Jamais fait par l'IA. |
+| `src/distance.ts` | Filtre dur : organisation, disponibilité et **périmètre au choix** (un rayon en km, ou aucun périmètre), candidats hors du cercle et suggestion d'élargissement. Jamais fait par l'IA, qui ne reçoit ni lieu ni distance. |
 | `src/cv/receive.ts` | Réception sûre : type **réel** d'après le contenu (pas l'extension), taille et nombre de pages limités, refus explicites (vide, trop gros, Word, binaire). |
 | `src/cv/extract.ts` | Lecture du texte : **PDF avec texte**, **HTML**, **texte/Markdown**. Retire scripts, menus, pieds de page, éléments cachés et texte minuscule, et le signale. Aucun lien n'est suivi. |
 | `src/cv/confiance.ts` | Score de confiance de la lecture (0 à 1) ; sous 0,6 le CV part en file de vérification. |
 | `src/cv/profil.ts` | Profil canonique (schéma Zod commun à tous les formats). |
 | `src/cv/jsonResume.ts` | Import **JSON Resume** sans IA, champs absents laissés vides (jamais inventés). |
 | `db/schema.sql` | PostgreSQL + pgvector, cloisonnement par organisation (RLS), journal, liens privés. |
-| `tests/` | 94 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
+| `tests/` | 107 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
 
 ## Lancer
 

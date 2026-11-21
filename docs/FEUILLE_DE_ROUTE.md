@@ -22,15 +22,20 @@
 - [ ] Nettoyage automatique (nom, adresse, téléphone, e-mail, employeurs) avec tests.
 - [ ] Interface connectée à la base à la place des données du prototype.
 
-## Étape 3 — Assistant avec Grok
-- [ ] Serveur : appel à l'API de xAI, clé en variable d'environnement.
-- [ ] Contrat de traitement (DPA) et garanties de non-entraînement.
-- [ ] Jeu de test et évaluation (zéro fuite d'identité, zéro sortie du rayon, zéro mélange entre organisations).
+## Étape 3 — Recherche et assistant
+- [x] Périmètre au choix (rayon en km ou aucun), suggestion d'élargissement — `server/src/distance.ts`.
+- [ ] Géocodage à l'import (Base Adresse Nationale), PostGIS, carte (MapLibre + OpenStreetMap / IGN).
+- [ ] Recherche hybride (plein texte + pgvector) avec variantes du glossaire et du référentiel ROME, fusion RRF.
+- [ ] Reranker auto-hébergé.
+- [ ] Modèle de langage **interchangeable** (auto-hébergé ou fournisseur UE), choisi sur le jeu de test ; clé éventuelle côté serveur.
+- [ ] Contrat de traitement (DPA) et garanties de non-entraînement si le modèle est externe.
+- [ ] Jeu de test et évaluation (zéro fuite d'identité, zéro sortie du périmètre choisi, zéro mélange entre organisations).
 - [ ] Journalisation des demandes (sans CV complet).
 
 - [ ] Journal des événements (profil gardé, retiré, envoyé, entretien, placement) par société — voir [`APPRENTISSAGE.md`](APPRENTISSAGE.md).
 - [ ] Glossaire des métiers et fiches clients par société.
-- [ ] Recherche hybride (sens + mots-clés) et vérification critère par critère avec citation du CV.
+- [ ] Tri appris par société (*learning to rank*) sur les Garder / Retirer, réentraîné la nuit.
+- [ ] Vérification critère par critère avec citation du CV.
 
 ## Étape 4 — Pilote
 - [ ] Liens de fiches privés, avec expiration, pour les destinataires externes.
