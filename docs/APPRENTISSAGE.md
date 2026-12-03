@@ -10,12 +10,12 @@ On ne modifie pas le modèle d'IA. Il apprend à travers ce qui l'entoure : la b
 
 | Ce qui s'améliore | Source du signal | Mécanisme |
 |---|---|---|
-| **La base de CV** | Chaque CV reçu ou importé | Extraction vers le profil unique, indexation (RAG). Plus la base grandit, plus les propositions sont riches. |
-| **Le vocabulaire du métier** | Les CV et les demandes de la société | Glossaire par société : « cariste » = « conducteur d'engins de manutention » ; habilitations équivalentes ; abréviations internes. Proposé par l'IA, **validé par un humain**. |
+| **La base de CV** | Chaque CV reçu ou importé | Extraction vers le profil unique, indexation par mots exacts et par le petit modèle local de similarité. Cherchable tout de suite. Plus la base grandit, plus les propositions sont riches. |
+| **Le vocabulaire du métier** | Les CV et les demandes de la société | Glossaire par société : « cariste » = « conducteur d'engins de manutention » ; habilitations équivalentes ; abréviations internes. Rempli au départ par le référentiel ROME ; nouveaux termes relevés dans les CV et proposés par l'agent, **validés par un humain**. |
 | **Les préférences des clients** | Demandes passées d'un même client | Fiche client : exigences récurrentes (équipe du matin, CACES 5 obligatoire, profils juniors acceptés). |
 | **Le classement des profils** | Ce que le recruteur garde, retire, ajoute, envoie | Journal des événements (voir ci-dessous) ; poids du classement recalculés par société (modèle statistique simple, quelques dizaines d'exemples suffisent). |
-| **La rédaction** | Textes validés ou corrigés par le recruteur | Exemples de la société réutilisés dans le prompt (apprentissage « par l'exemple », sans entraînement). |
-| **Les critères de vérification** | Corrections du recruteur (« non, ce n'est pas équivalent ») | Règles propres à la société, ajoutées au prompt de vérification. |
+| **Les explications** | Phrases types ajustées par la société | Modèles de phrases propres à la société (pas de texte rédigé par une IA). |
+| **Les critères de vérification** | Corrections du recruteur (« non, ce n'est pas équivalent ») | Règles de vérification propres à la société, appliquées par le code. |
 
 ## Apprendre de chaque CV reçu (en continu)
 
@@ -46,7 +46,7 @@ Les signaux **forts** sont les derniers (entretien, placement) ; les signaux **f
 
 ## Démarrage à froid
 
-Une société qui installe CVlink part d'un **comportement générique** (règles de ce dépôt, modèle d'embeddings multilingue). Avec ses propres CV importés, la recherche est déjà adaptée à son métier. Les retours des recruteurs ajustent ensuite le classement : prévoir une période d'amorçage de quelques semaines d'usage avant de juger l'apprentissage.
+Une société qui installe CVlink part de **zéro CV et zéro retour**, et l'agent fonctionne quand même : règles de ce dépôt, glossaire tiré du référentiel ROME, petit modèle local de similarité déjà entraîné sur des textes publics, tri appris neutre. Avec ses propres CV importés, la recherche est déjà adaptée à son métier. Les retours des recruteurs ajustent ensuite le classement : prévoir une période d'amorçage de quelques semaines d'usage avant de juger l'apprentissage.
 
 ## Étanchéité entre sociétés
 
@@ -68,7 +68,7 @@ Apprendre de ce que les recruteurs ont choisi peut **reproduire leurs préjugés
 
 - Le journal d'événements contient des identifiants opaques, pas des identités ; il est supprimé ou anonymisé avec le candidat concerné.
 - Les embeddings sont des données personnelles dérivées : ils sont **supprimés avec le profil** à la demande de la personne ou à l'expiration de la conservation.
-- Aucun CV n'est envoyé à un prestataire d'IA pour **entraîner** un modèle ; le contrat doit l'interdire (voir [`RGPD.md`](RGPD.md)).
+- Aucun CV ne sort de CVlink : il n'y a ni API ni prestataire d'IA. Les modèles (tri appris, adaptateur éventuel du petit modèle local) sont propres à une société et supprimés avec elle.
 
 ## Plus tard : entraînement de modèles
 

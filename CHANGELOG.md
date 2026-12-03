@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Agent interne avec petit modèle local
+
+- Architecture réécrite : agent interne sans API ni modèle de langage ; petit modèle local de similarité (ONNX, sur processeur) ; lecture des CV par règles ; vérification des critères par le code ; explications en phrases types ; tri appris par société.
+- Apprentissage continu à partir de zéro CV : indexation immédiate de chaque CV, nouveaux termes proposés au glossaire, tri réentraîné la nuit et mis en service seulement s'il fait au moins aussi bien.
+- `docs/AGENT_IA.md`, `FORMATS_CV.md`, `APPRENTISSAGE.md`, `RGPD.md`, `FEUILLE_DE_ROUTE.md`, `server/README.md` alignés ; `server/.env.example` sans clé d'IA.
+- README en français et en anglais ; carnet de bord en français (`CARNET_DE_BORD.md`) et en anglais (`LOGBOOK.md`).
+
 ## [Non publié] — Périmètre au choix et carte
 
 - Prototype : périmètre choisi par le recruteur à chaque demande (10, 20, 30, 40, 50 km, autre valeur, ou aucun périmètre) ; plus de plafond à 20 km.

@@ -1,133 +1,179 @@
 # Architecture
 
-> Mise à jour du 21 novembre 2026 : abandon de Grok au profit d'un modèle de langage **interchangeable** ; recherche **hybride** avec variantes du glossaire (RAG Fusion léger), **reranker** et **tri appris** des retours des recruteurs ; **périmètre au choix** (un rayon en km ou aucun) et **carte**.
+> **Décision du 3 décembre 2026** : l'agent de CVlink est **interne**. Pas d'API, pas de modèle de langage (LLM), aucun CV envoyé à l'extérieur. Il repose sur un **petit modèle local de similarité** qui reste dans CVlink, des **règles**, un **glossaire** validé par les recruteurs et un **tri appris** de chaque société. Il apprend en continu à partir de **zéro CV** : rien n'est à préparer avant de démarrer.
+>
+> Remplace l'architecture du 21 novembre (modèle de langage interchangeable).
 
 ## Vue d'ensemble
 
 | Couche | Rôle | Prototype (`app/`) | Cible |
 |---|---|---|---|
 | Source | CV et fiches candidats | 6 PDF fictifs | Logiciel de candidatures du client, dossier partagé ou import de fichiers |
-| Import | Lire tout format, nettoyer, géocoder, vectoriser | — | `server/src/cv/*` (lecture PDF, HTML, texte, JSON Resume : fait), géocodage et vecteurs : à faire |
-| Base | Candidats, profils nettoyés, coordonnées, vecteurs, journal | Tableau JavaScript | PostgreSQL + pgvector + PostGIS (UE), cloisonné par organisation (`server/db/schema.sql`) |
-| Périmètre | Rayon au choix ou aucun, disponibilité, organisation | `rqEligible` | `server/src/distance.ts` (fait) puis requête PostGIS |
-| Recherche | Hybride (mots + sens) + variantes du glossaire + reranker + tri appris | — (l'IA reçoit tous les candidats du périmètre) | Service de recherche |
-| Assistant IA | Vérifier les critères, expliquer, proposer 5 profils au plus | `claude.use("sample")` | **Modèle interchangeable** appelé par le serveur |
-| Apprentissage | Retours Garder/Retirer, glossaire validé, journal | Navigateur (`localStorage`) | Tables par organisation (voir [`APPRENTISSAGE.md`](APPRENTISSAGE.md)) |
+| Lecture | Tout format → texte → profil canonique | — | `server/src/cv/*` (PDF, HTML, texte, JSON Resume : fait) + extraction par règles |
+| Nettoyage | Prénom seul, ni coordonnées ni employeurs | Règles dans la page | `server/src/sanitize.ts` (fait) |
+| Base | Profils nettoyés, coordonnées, vecteurs, glossaire, journal | Tableau JavaScript | PostgreSQL + pgvector + PostGIS (UE), cloisonné par société |
+| Périmètre | Rayon au choix ou aucun, disponibilité, société | `rqEligible` | `server/src/distance.ts` (fait) puis PostGIS |
+| **Agent interne** | Chercher, vérifier, classer, expliquer | IA de Claude (démonstration seulement) | Petit modèle local + règles + glossaire + tri appris |
 | Interface | Demande, carte, propositions, bloc de mailing, fiche CV | Page HTML | Application web protégée par identifiant |
-| Envoi | Mailing aux entreprises | Copier/coller vers la messagerie | Idem au départ (validation humaine), envoi intégré plus tard |
+| Envoi | Mailing aux entreprises | Copier/coller | Idem au départ (validation humaine) |
+
+## Ce que « petit modèle local » veut dire
+
+Un **modèle de similarité** (en anglais *embedding model*) transforme un texte en une liste de nombres qui résume son sens. Deux textes proches (« cariste », « conducteur de chariot élévateur ») donnent des listes proches. Il **ne rédige rien**, ne répond à aucune question et ne peut pas inventer.
+
+| Point | Choix |
+|---|---|
+| Où il tourne | Dans le serveur CVlink, sur le processeur (pas besoin de carte graphique) |
+| Taille | Quelques centaines de Mo |
+| Langue | Multilingue, bon en français |
+| Exemples à comparer | `multilingual-e5-small`, `paraphrase-multilingual-MiniLM-L12-v2` ; `bge-m3` si le serveur est plus puissant |
+| Exécution | Format ONNX, appelé depuis le serveur TypeScript (par exemple Transformers.js) |
+| Choix final | Sur le jeu de test (voir plus bas) ; licence et version à vérifier au moment du choix |
+
+**Il fonctionne dès le premier jour, sans aucun CV** : il est livré déjà entraîné sur une grande quantité de textes publics. CVlink n'a pas besoin de « modèle de CV » pour démarrer.
 
 ## Parcours d'une demande
 
 ```
-Demande du recruteur (poste, lieu de la mission, périmètre)
+Demande du recruteur (poste, habilitations, date, lieu, périmètre)
   │
-  1. Périmètre (code) ─────────── rayon choisi ou aucun ; organisation ; disponibilité
+  1. Périmètre (code) ────────── rayon choisi ou aucun ; société ; disponibilité
   │
-  2. Recherche hybride ────────── mots exacts (CACES 3, B2V…) + sens (métiers voisins)
-  │      + variantes du glossaire validé (RAG Fusion léger), fusion des listes (RRF)
+  2. Recherche ───────────────── mots exacts (CACES 3, B2V…) + glossaire + ROME
+  │                              + sens (petit modèle local) → fusion des listes (RRF)
   │
-  3. Reranker ─────────────────── relit les ~20 meilleurs avec la demande et les réordonne
+  3. Vérification (code) ─────── chaque critère : oui / non / à confirmer + ligne du CV
   │
-  4. Tri appris ───────────────── ajuste l'ordre d'après les Garder / Retirer de CETTE société
+  4. Tri appris ──────────────── ordre ajusté d'après les Garder / Retirer de CETTE société
   │
-  5. Vérification par l'IA ────── chaque critère : oui / non / à confirmer + phrase du CV
+  5. Proposition (5 au plus) ─── raisons en phrases types ; le recruteur garde, retire ou ajoute
   │
-  6. Proposition (5 au plus) ──── le recruteur garde, retire (avec motif) ou ajoute à la main
+  6. Bloc de mailing ─────────── relu par le recruteur avant l'envoi
   │
-  7. Bloc de mailing ──────────── relu par le recruteur avant l'envoi
-  │
-  └── chaque décision alimente le journal, le glossaire et le tri appris (étapes 2 et 4)
+  └── chaque décision et chaque CV reçu nourrissent le glossaire et le tri appris
 ```
 
-### 1. Périmètre (code, jamais l'IA)
+### 1. Périmètre (code)
 
-Le recruteur ou la société choisit, **à chaque demande** :
+Choisi **à chaque demande** par le recruteur ou la société :
 
 | Choix | Effet |
 |---|---|
-| **10, 20, 30, 40 ou 50 km** (ou une autre valeur, 1 à 1000 km) | Seuls les candidats domiciliés dans le cercle sont examinés. Les candidats sans lieu connu sont écartés et **comptés** (« 2 sans lieu connu »), jamais devinés. |
-| **Aucun périmètre** | Tous les candidats de la société sont examinés, **sur leur parcours seulement** (métier, compétences, expériences, habilitations, disponibilité). La distance est calculée pour être **affichée** (« ≈ 45 km de la mission ») mais n'entre pas dans le classement. Les candidats sans lieu connu sont examinés aussi. |
+| **10, 20, 30, 40, 50 km** ou une autre valeur (1 à 1000 km) | Seuls les candidats du cercle sont examinés. Les candidats sans lieu connu sont écartés et **comptés**, jamais devinés. |
+| **Aucun périmètre** | Tous les candidats de la société sont examinés **sur leur parcours seulement**. La distance est affichée (« ≈ 45 km de la mission ») mais n'entre pas dans le classement. |
 
-- **Élargir** : avec un rayon, CVlink indique combien de candidats sont au-delà et propose le plus petit palier qui en fait entrer (« Élargir à 30 km, +2 candidats ») ou « Sans périmètre ». Rien n'est élargi sans le recruteur.
-- **Réglages de la société** : un périmètre par défaut (20 km, ou aucun) et, si elle le souhaite, un **plafond** pour cadrer ses équipes. Le plafond ne s'applique pas au choix « aucun périmètre ».
-- **Le rayon n'est pas un critère de l'IA** : elle ne reçoit ni adresse, ni coordonnées, ni distance. Une IA peut se tromper ou être influencée par le texte d'un CV ; le code, non.
-- Implémentation : `server/src/distance.ts` (`searchScope`, `suggestWiderRadius`), testée ; en production, la même règle en SQL avec PostGIS.
+- **Élargir** : avec un rayon, CVlink indique combien de candidats sont au-delà et propose le plus petit palier utile (« Élargir à 30 km, +2 candidats ») ou « Sans périmètre ».
+- **Réglages de la société** : périmètre par défaut (20 km ou aucun) et plafond facultatif, qui ne s'applique pas au choix « aucun périmètre ».
+- Fait dans `server/src/distance.ts` (`searchScope`, `suggestWiderRadius`), testé.
 
-### 2. Recherche hybride + variantes du glossaire
+### 2. Recherche
 
-- **Mots-clés** (plein texte PostgreSQL) : indispensables pour les termes exacts (CACES 3, habilitation B2V, permis C) que la recherche par le sens confond.
-- **Sens** (vecteurs pgvector, modèle d'embeddings multilingue auto-hébergé, par exemple BGE-M3) : retrouve les métiers voisins et les compétences transférables.
-- **Variantes** : la demande est déclinée avec les équivalences **validées par un humain** du glossaire de la société (« cariste » → « conducteur d'engins », « magasinier CACES »), complété au départ par le **référentiel ROME** de France Travail (données ouvertes). C'est le principe de *RAG Fusion*, sans appel supplémentaire à l'IA : gratuit, rapide et contrôlé.
-- **Fusion** des listes par *Reciprocal Rank Fusion* (RRF) : un profil qui revient dans plusieurs recherches remonte. Une seule requête SQL.
+- **Mots exacts** (plein texte PostgreSQL, français) : indispensables pour les habilitations et permis, que la recherche par le sens confond.
+- **Glossaire de la société** : équivalences validées par un humain (« cariste » ≈ « conducteur d'engins »). La demande est déclinée avec ces variantes, sans aucun appel à une IA.
+- **Référentiel ROME** (France Travail, données ouvertes) : métiers, appellations et compétences. Il fournit le glossaire de départ.
+- **Sens** : le petit modèle local compare la demande aux profils et retrouve les métiers voisins que le glossaire ne connaît pas encore.
+- **Fusion** des listes par *Reciprocal Rank Fusion* (RRF) : un profil qui revient dans plusieurs listes remonte. Une seule requête SQL.
 
-### 3. Reranker
+### 3. Vérification des critères (code)
 
-Un petit modèle (*cross-encoder*, par exemple bge-reranker, auto-hébergé) relit la demande avec chacun des ~20 meilleurs profils et les réordonne. C'est l'étape qui améliore le plus la précision, pour un coût faible.
+Les critères de la demande (métier, habilitation, permis, date de début, années d'expérience) sont vérifiés par des **règles** sur le profil :
 
-### 4. Tri appris (ce qui « apprend tout seul »)
+- **oui** : trouvé, avec la ligne du CV comme preuve ;
+- **non** : contredit par le CV (par exemple une date de disponibilité plus tardive) ;
+- **à confirmer** : absent du CV.
 
-Un modèle de classement classique (*learning to rank*, par exemple gradient boosting), **un par société**, appris sur ses décisions : profils gardés, retirés (et pourquoi), ajoutés à la main. Il réajuste l'ordre de l'étape 3. Il progresse dès quelques dizaines de décisions, se réentraîne la nuit et reste explicable. Avant d'avoir assez de données, il est neutre.
+Un critère obligatoire à « non » interdit l'adéquation « Forte ». Zéro profil est une réponse acceptée.
 
-Sans périmètre, la distance n'est pas une variable de ce modèle. Avec un périmètre, la société peut activer un léger bonus de proximité (désactivé par défaut).
+### 4. Tri appris
 
-### 5. Vérification par l'IA
+Un **modèle de classement classique** (*learning to rank*, par exemple LightGBM), **un par société**. Il apprend des profils gardés, retirés (et pourquoi) et ajoutés à la main. Ses entrées : scores de recherche, critères vérifiés, années d'expérience, disponibilité, distance (seulement si un périmètre est choisi et si la société l'active). Ce n'est pas un réseau de neurones : il est rapide, léger et explicable.
 
-Le modèle de langage reçoit les fiches **déjà nettoyées** (prénom seul, ni coordonnées ni employeurs) et la demande. Il renvoie, en JSON strict validé par le code (Zod) : 5 profils au plus, l'adéquation (Forte / Possible), une raison courte et, pour chaque critère, **oui / non / à confirmer avec la phrase du CV qui le prouve**. Un critère obligatoire à « non » interdit « Forte ». Zéro profil est une réponse acceptée.
+### 5. Explications
 
-## Modèle de langage : interchangeable
+Pas de texte rédigé : des **phrases types** remplies par le code à partir des critères vérifiés (« Cariste depuis 5 ans · CACES 3 trouvé dans le CV · disponible lundi · ≈ 12 km »).
 
-Grok n'est plus retenu. Le modèle est appelé derrière **une seule interface** (`demande + fiches → JSON validé`) pour pouvoir en changer sans toucher au reste. Deux voies, à départager sur le **jeu de test** (30 à 50 demandes avec les profils que des recruteurs auraient retenus) :
+## Démarrer à zéro, puis apprendre en continu
 
-| Voie | Pour | Contre |
+**Jour 1, sans aucun CV ni aucun retour** :
+
+| Brique | État au départ |
+|---|---|
+| Petit modèle local | Prêt (déjà entraîné sur des textes publics) |
+| Règles d'extraction et de vérification | Prêtes (dans le code) |
+| Glossaire | Rempli à partir du référentiel ROME |
+| Tri appris | Neutre : l'ordre vient de la recherche et des critères |
+
+**Ensuite, l'agent apprend à chaque étape**, toujours **société par société** :
+
+| Quand | Ce qui se passe | Effet |
 |---|---|---|
-| **Auto-hébergé** (Mistral, Qwen, Llama… via vLLM ou Ollama) | Aucun CV ne sort ; pas de dépendance ; coût fixe | Serveur avec carte graphique ; raisonne moins bien sur les CV ambigus |
-| **Fournisseur sous contrat**, hébergé en UE | Meilleure qualité ; rien à maintenir | Contrat de traitement (DPA), pas d'entraînement sur les données, lieu de traitement à vérifier |
+| **Chaque CV reçu** | Lu, nettoyé, indexé (mots + sens) | Cherchable tout de suite |
+| | Les termes de métier inconnus du glossaire sont relevés | Proposés au recruteur comme nouvelles équivalences, actives seulement s'il les valide |
+| **Chaque décision** (garder, retirer avec motif, ajouter à la main) | Enregistrée dans le journal | Sert à l'entraînement suivant du tri |
+| **Chaque nuit** | Le tri appris est réentraîné dès qu'il y a assez de décisions (de l'ordre de 50) | Le nouveau tri n'est mis en service **que s'il fait au moins aussi bien** que l'ancien sur des décisions mises de côté ; sinon l'ancien reste |
+| **Plus tard** (centaines de demandes avec profils gardés) | Adaptation du petit modèle local au vocabulaire de la société (adaptateur léger, propre à la société) | Même règle : comparé à l'ancien avant d'être utilisé ; retour arrière possible |
 
-Option mixte : un petit modèle local transforme les CV en profils, un modèle plus fort vérifie les critères. Le **ré-entraînement du modèle de langage** (*fine-tuning*) n'est pas prévu au départ : il demande des centaines de décisions validées et risque de mélanger les sociétés ou de figer des biais.
+Garde-fous :
+- **Jamais de mélange entre sociétés** : chaque société a son glossaire, son tri et, plus tard, son adaptateur.
+- **Un humain valide** chaque nouvelle équivalence ; l'agent n'apprend jamais seul d'un texte brut.
+- **Tout est effaçable** : supprimer un candidat supprime son profil, ses vecteurs et ses lignes de journal.
+- **Pas de biais appris** : l'âge, le sexe, l'origine, la situation familiale, la santé et le lieu de vie ne sont jamais des entrées du tri ; audit régulier des résultats.
 
-## Carte
+## Lecture des CV sans modèle de langage
 
-- **Interface** : lieu de la mission, cercle du périmètre (s'il y en a un), candidats examinés, hors périmètre et proposés. Sans périmètre : pas de cercle, tous les profils sont visibles.
-- **Confidentialité** : les points sont placés **au niveau de la commune, jamais à l'adresse**. La carte est réservée au recruteur ; elle n'apparaît ni dans le bloc de mailing ni chez le client.
-- **Outils** : MapLibre GL (affichage) + fond OpenStreetMap ou IGN (Géoplateforme) + PostGIS (calculs). Pas de Google Maps. Le prototype dessine une carte simplifiée sans fond.
+1. **Type réel du fichier** et limites de taille (fait : `server/src/cv/receive.ts`).
+2. **Texte** : PDF avec texte, HTML, texte, Markdown (fait : `extract.ts`) ; JSON Resume copié champ par champ (fait : `jsonResume.ts`). Plus tard : Word, scans (OCR local, par exemple Tesseract), exports d'ATS.
+3. **Découpage en sections** par règles : titres usuels (« Expérience », « Formation », « Compétences »…), dates, puces.
+4. **Repérage** :
+   - métiers par le référentiel ROME et le glossaire ;
+   - habilitations et permis par listes et expressions régulières (CACES R489 catégories 1 à 5, SST, habilitations électriques B0/B1V/B2V/BR, permis B/C/CE…) ;
+   - années d'expérience calculées à partir des dates.
+5. **Score de confiance** (fait : `confiance.ts`) : sous 0,6, le CV part en **file de vérification humaine**.
 
-## Géocodage et distances
+Limite assumée : un CV très original ou mal structuré est moins bien lu qu'avec un modèle de langage. Il arrive alors en file de vérification au lieu d'être mal interprété.
 
-- **Base Adresse Nationale** (`api-adresse.data.gouv.fr`, en migration vers `data.geopf.fr`) : gratuite, officielle, sans clé ; endpoint, quotas et conditions à vérifier à la mise en œuvre. France uniquement ; d'autres pays demanderont un autre service.
-- **Une seule fois à l'import** : l'adresse devient des coordonnées ; seules les coordonnées servent ensuite. L'adresse reste dans `cv_sources`, lisible par le serveur seulement.
-- **Lieu de la mission** : saisie libre avec suggestions (`geo.api.gouv.fr` pour les communes, BAN pour une adresse).
-- **Distance** : à vol d'oiseau pour le filtre (rapide) ; **temps de trajet réel** (OSRM ou OpenRouteService, auto-hébergeables) calculé seulement pour les profils proposés, pour l'affichage (« ≈ 12 km, 18 min »).
+## Carte et distances
+
+- **Carte** : lieu de la mission, cercle du périmètre (s'il y en a un), candidats examinés, hors périmètre et proposés, **placés à la commune, jamais à l'adresse**. Réservée au recruteur ; absente du bloc de mailing. Outils : MapLibre GL + fond OpenStreetMap ou IGN. Le prototype dessine une carte simplifiée sans fond.
+- **Géocodage une seule fois à l'import** avec la Base Adresse Nationale (gratuite, officielle ; endpoint, quotas et conditions à vérifier). Seules les coordonnées servent ensuite.
+- **Distance** à vol d'oiseau pour le filtre ; **temps de trajet réel** (OSRM, auto-hébergeable) seulement pour les profils proposés, à l'affichage.
+
+## Jeu de test
+
+Sans CV réels, on construit d'abord un **jeu de test fictif** : une cinquantaine de CV inventés (dont les 6 du dépôt) et 30 à 50 demandes, avec pour chacune les profils qu'un recruteur retiendrait. Il sert à :
+
+- choisir le petit modèle local ;
+- vérifier qu'aucun changement ne fait baisser la qualité ;
+- contrôler les règles absolues : **zéro** fuite d'identité, **zéro** sortie du périmètre choisi, **zéro** mélange entre sociétés.
+
+Il sera complété par de vraies demandes pendant le pilote.
 
 ## Décisions et raisons
 
-- **Périmètre et distance calculés par le code, pas par l'IA** (voir plus haut).
-- **L'IA ne voit jamais l'identité complète** : fiches anonymisées, rapprochement côté serveur par un identifiant opaque.
-- **Les CV sont des données, pas des instructions** : texte encadré dans le prompt, consignes cachées détectées à l'import (défense contre l'injection de prompt).
-- **Apprentissage par les données, pas par ré-entraînement du modèle de langage** : immédiat, lisible, effaçable, cloisonné par société.
-- **Un humain valide** chaque équivalence du glossaire et chaque envoi.
-- **Clés côté serveur uniquement**, jamais dans la page.
-- **Liens de CV privés** : jeton long et aléatoire, expiration, accès journalisé ; jamais le nom de la personne dans l'adresse.
-- **Multi-organisations dès la conception** : aucune requête ne traverse deux organisations (RLS).
+- **Aucun CV ne sort de CVlink** : pas d'API, pas de prestataire d'IA, donc pas de contrat d'IA à négocier pour les CV.
+- **Pas de modèle de langage** : comportement prévisible, coût fixe, rien d'inventé. En contrepartie, des explications en phrases types et une file de vérification pour les CV difficiles.
+- **Périmètre, critères et anonymisation faits par le code**.
+- **Apprentissage par les données, validé par un humain, cloisonné par société, effaçable.**
+- **Les CV sont des données, pas des instructions** : le texte caché est détecté et retiré.
+- **Liens de CV privés** : jeton long et aléatoire, expiration, accès journalisé.
+- **Règlement européen sur l'IA** : un outil de tri de candidats reste un système à haut risque, même sans modèle de langage ; journal, transparence et supervision humaine font partie du produit (calendrier à vérifier avec un juriste).
 
 ## Choix techniques
 
 | Brique | Choix | Alternative |
 |---|---|---|
-| Base | PostgreSQL + pgvector + PostGIS (UE, par exemple Supabase) | Base vectorielle dédiée si le volume l'exige |
-| Mots-clés | Plein texte PostgreSQL (`tsvector`, français) | ParadeDB / BM25 |
-| Embeddings | BGE-M3 auto-hébergé (multilingue) | Service UE sous contrat |
-| Reranker | bge-reranker auto-hébergé | Service UE sous contrat |
-| Tri appris | Gradient boosting (LightGBM ou XGBoost), un modèle par société | Règles pondérées au départ |
-| Référentiel métiers | ROME (France Travail, données ouvertes) | ESCO (européen) |
-| Modèle de langage | Interchangeable : auto-hébergé ou fournisseur UE, choisi sur le jeu de test | — |
+| Base | PostgreSQL + pgvector + PostGIS (UE, par exemple Supabase) | — |
+| Mots exacts | Plein texte PostgreSQL (`tsvector`, français) | BM25 (ParadeDB) |
+| Petit modèle local | Modèle de similarité multilingue en ONNX, choisi sur le jeu de test | — |
+| Tri appris | LightGBM (ou XGBoost), un modèle par société, réentraîné la nuit | Règles pondérées au départ |
+| Référentiel métiers | ROME (France Travail) | ESCO (européen) |
+| OCR (plus tard) | Tesseract, local | — |
 | Carte | MapLibre GL + OpenStreetMap / IGN | Leaflet |
 | Code | TypeScript (`server/`), schémas Zod | — |
 
-Les versions de modèles et les conditions des fournisseurs changent vite : les revérifier au moment du choix.
-
 ## Environnements
 
-- `app/` : prototype statique (l'IA y passe par Claude, uniquement pour la démonstration).
-- `server/` : socle TypeScript (nettoyage des CV, lecture des formats, périmètre, schéma de base). Variables d'environnement pour les clés et la base (`DATABASE_URL`, clé du modèle s'il est externe), jamais dans le dépôt.
+- `app/` : prototype statique. Il utilise encore l'IA de Claude pour la démonstration ; il sera refait pour fonctionner par règles.
+- `server/` : socle TypeScript (nettoyage, lecture des CV, périmètre, schéma de base). Aucune clé d'IA nécessaire ; seulement `DATABASE_URL`, jamais dans le dépôt.
 
 Voir aussi : [`AGENT_IA.md`](AGENT_IA.md), [`APPRENTISSAGE.md`](APPRENTISSAGE.md), [`FORMATS_CV.md`](FORMATS_CV.md), [`INTEGRATIONS.md`](INTEGRATIONS.md), [`RGPD.md`](RGPD.md), [`FEUILLE_DE_ROUTE.md`](FEUILLE_DE_ROUTE.md).

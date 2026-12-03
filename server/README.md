@@ -42,11 +42,11 @@ npm test
 - **Texte blanc sur fond blanc non détecté dans les PDF** : la couleur n'est pas exposée par le lecteur. Sont détectés : le texte minuscule, les consignes visibles adressées à une IA, les caractères invisibles. Le texte posé hors de la page n'est pas extrait, mais il n'est pas signalé.
 - **Colonnes** : l'ordre de lecture est reconstitué ligne par ligne ; une mise en page en colonnes très marquée est signalée (« à vérifier ») sans être reconstituée.
 - **Pas d'antivirus ni d'isolation** à l'entrée (prévus par `docs/FORMATS_CV.md`) : à ajouter avant d'accepter des fichiers venant de l'extérieur. Les PDF sont lus par `pdf.js`, qui a déjà eu des failles : il doit tourner dans un conteneur sans accès au réseau en production.
-- Le passage du **texte** au **profil canonique** (PDF, HTML, texte) demande un modèle de langage ; il viendra à l'étape de l'assistant. Seul le JSON Resume est converti sans IA pour l'instant.
+- Le passage du **texte** au **profil canonique** (PDF, HTML, texte) n'est pas encore fait : il se fera **par règles**, sans modèle de langage (voir `docs/ARCHITECTURE.md`). Seul le JSON Resume est converti pour l'instant.
 
 ## Suite prévue
 
-1. Texte → profil canonique avec un modèle de langage (sortie validée par Zod), puis `sanitize` pour la fiche.
-2. Import + géocodage (Base Adresse Nationale) + embeddings.
-3. Recherche hybride (mots-clés + sens) puis vérification critère par critère.
-4. Jeu de test de 30 à 50 demandes, puis branchement du modèle de langage.
+1. Jeu de test fictif : une cinquantaine de CV inventés, 30 à 50 demandes avec les profils attendus.
+2. Texte → profil canonique **par règles** (sections, référentiel ROME, habilitations et permis, années d'expérience), sortie validée par Zod, puis `sanitize` pour la fiche.
+3. Import + géocodage (Base Adresse Nationale) + vecteurs calculés par le **petit modèle local** (ONNX).
+4. Recherche hybride (mots exacts + glossaire + sens), vérification critère par critère par le code, tri appris par société.

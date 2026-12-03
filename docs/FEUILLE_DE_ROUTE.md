@@ -2,7 +2,7 @@
 
 ## Étape 0 — Prototype ✅
 - Page autonome : liste, recherche, bloc de mailing, copie vers une messagerie, fiche CV résumée (prénom seul, sans employeur).
-- Assistant IA : fiche depuis un CV brut ; réponse à une demande de recruteur avec filtre de distance.
+- Assistant de démonstration (IA de Claude) : fiche depuis un CV brut ; réponse à une demande de recruteur avec périmètre.
 - Identité visuelle (logo 3D, charte v2.0).
 
 ## Étape 1 — Cadrage produit
@@ -10,7 +10,7 @@
 - [ ] Définir l'offre : qui paie, quoi, à quel prix.
 - [ ] Choisir le nom commercial définitif et vérifier sa disponibilité (marque, domaine, réseaux).
 - [ ] Trouver un **premier client pilote** et un **export réel** (voir [`INTEGRATIONS.md`](INTEGRATIONS.md)).
-- [ ] Revue RGPD ([`RGPD.md`](RGPD.md)) : rôles, contrat de sous-traitance, prestataire d'IA.
+- [ ] Revue RGPD ([`RGPD.md`](RGPD.md)) : rôles, contrat de sous-traitance, hébergeur (pas de prestataire d'IA).
 
 ## Étape 2 — Socle serveur
 (Les formats de CV à lire, et l'ordre de mise en œuvre, sont dans [`FORMATS_CV.md`](FORMATS_CV.md).)
@@ -25,17 +25,18 @@
 ## Étape 3 — Recherche et assistant
 - [x] Périmètre au choix (rayon en km ou aucun), suggestion d'élargissement — `server/src/distance.ts`.
 - [ ] Géocodage à l'import (Base Adresse Nationale), PostGIS, carte (MapLibre + OpenStreetMap / IGN).
+- [ ] Jeu de test fictif : une cinquantaine de CV inventés, 30 à 50 demandes avec les profils attendus.
+- [ ] Extraction par règles : sections, métiers (ROME + glossaire), habilitations et permis, années d'expérience.
+- [ ] Petit modèle local de similarité (ONNX, sur processeur), choisi sur le jeu de test.
 - [ ] Recherche hybride (plein texte + pgvector) avec variantes du glossaire et du référentiel ROME, fusion RRF.
-- [ ] Reranker auto-hébergé.
-- [ ] Modèle de langage **interchangeable** (auto-hébergé ou fournisseur UE), choisi sur le jeu de test ; clé éventuelle côté serveur.
-- [ ] Contrat de traitement (DPA) et garanties de non-entraînement si le modèle est externe.
-- [ ] Jeu de test et évaluation (zéro fuite d'identité, zéro sortie du périmètre choisi, zéro mélange entre organisations).
+- [ ] Évaluation (zéro fuite d'identité, zéro sortie du périmètre choisi, zéro mélange entre organisations).
 - [ ] Journalisation des demandes (sans CV complet).
 
 - [ ] Journal des événements (profil gardé, retiré, envoyé, entretien, placement) par société — voir [`APPRENTISSAGE.md`](APPRENTISSAGE.md).
 - [ ] Glossaire des métiers et fiches clients par société.
 - [ ] Tri appris par société (*learning to rank*) sur les Garder / Retirer, réentraîné la nuit.
-- [ ] Vérification critère par critère avec citation du CV.
+- [ ] Vérification critère par critère par le code, avec citation du CV ; explications en phrases types.
+- [ ] Plus tard : adaptateur du petit modèle local par société, mis en service seulement s'il fait mieux.
 
 ## Étape 4 — Pilote
 - [ ] Liens de fiches privés, avec expiration, pour les destinataires externes.

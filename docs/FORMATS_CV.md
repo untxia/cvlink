@@ -1,6 +1,6 @@
 # Lire n'importe quel CV
 
-Objectif : CVlink accepte les CV **quel que soit leur format ou leur origine**, les transforme en un **profil unique** (même structure pour tous), puis applique le nettoyage, la recherche et l'assistant IA sur ce profil, jamais sur le fichier brut.
+Objectif : CVlink accepte les CV **quel que soit leur format ou leur origine**, les transforme en un **profil unique** (même structure pour tous), puis applique le nettoyage, la recherche et l'agent interne sur ce profil, jamais sur le fichier brut.
 
 ## Chaîne de traitement
 
@@ -50,9 +50,9 @@ Format commun produit par l'extraction (extrait) :
 }
 ```
 
-`nom`, `contact` et `employeur` **restent dans la base sécurisée** et ne sont jamais envoyés à l'IA ni affichés dans un mailing : l'étape 4 produit une **version nettoyée** distincte.
+`nom`, `contact` et `employeur` **restent dans la base sécurisée** et ne sont jamais utilisés par l'agent ni affichés dans un mailing : l'étape 4 produit une **version nettoyée** distincte.
 
-Quand le format est « libre » (PDF, Word, HTML), un modèle d'IA remplit ce schéma à partir du texte ; sa réponse est validée par le code (JSON strict, dates cohérentes, champs obligatoires) et reçoit un **score de confiance**. Quand le format est structuré (JSON Resume, export d'ATS), le code copie les champs, sans IA.
+Quand le format est « libre » (PDF, Word, HTML), des **règles** remplissent ce schéma à partir du texte (sections, dates, métiers du référentiel ROME et du glossaire, habilitations et permis) ; le résultat est validé par le code (dates cohérentes, champs obligatoires) et reçoit un **score de confiance**. Sous 0,6, le CV part en file de vérification humaine. Quand le format est structuré (JSON Resume, export d'ATS), le code copie les champs, sans IA.
 
 ## Qualité et relecture
 
@@ -72,14 +72,14 @@ Quand le format est « libre » (PDF, Word, HTML), un modèle d'IA remplit ce sc
 
 ## Données personnelles
 
-L'extraction manipule des CV **complets** : elle s'exécute côté serveur CVlink, en UE, avant tout appel à un prestataire d'IA. Si l'extraction elle-même utilise un modèle d'IA externe, ce prestataire reçoit des données non nettoyées : il doit être couvert par un contrat de traitement (voir [`RGPD.md`](RGPD.md)). Une alternative est d'utiliser un modèle hébergé en interne pour cette étape.
+L'extraction manipule des CV **complets** : elle s'exécute entièrement sur le serveur CVlink, en UE. Aucun prestataire d'IA n'intervient (voir [`RGPD.md`](RGPD.md)).
 
 ## Mise en œuvre progressive
 
 1. **Livré dans le prototype :** coller le texte d'un CV (aucun fichier).
 2. **Fait (`server/src/cv/`) :** PDF avec texte, texte, Markdown, HTML, JSON Resume ; réception sûre, score de confiance, détection de texte caché. Limites : voir [`server/README.md`](../server/README.md).
-3. **Prochaine étape :** texte → profil canonique avec un modèle de langage.
-4. Puis : Word, OCR des PDF scannés et des images.
+3. **Prochaine étape :** texte → profil canonique par règles (sections, ROME, habilitations), avec file de vérification.
+4. Puis : Word, OCR local (Tesseract) des PDF scannés et des images.
 5. Puis : Europass, exports d'ATS (premiers connecteurs).
 6. Puis : pages web et CV interactifs (navigateur sans interface), e-mails.
 7. Plus tard : transcription de CV vidéo.

@@ -8,14 +8,18 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
-## 3 décembre 2026 — Documentation bilingue
+## 3 décembre 2026 — Petit modèle local, apprentissage continu, documentation bilingue
+
+**Décisions**
+- **L'agent utilise un petit modèle local de similarité** qui reste dans CVlink : pas d'API, pas de modèle de langage, il ne rédige rien. Il sert à rapprocher les métiers voisins que le glossaire ne connaît pas encore.
+- **Il apprend en continu** : chaque CV reçu est cherchable tout de suite et enrichit le glossaire (après validation humaine) ; chaque décision du recruteur entraîne le tri de sa société, réentraîné la nuit et mis en service seulement s'il fait au moins aussi bien qu'avant.
+- **Démarrage à zéro** : il n'existe encore aucun CV ni aucun modèle de CV, et ce n'est pas bloquant. Le petit modèle est livré déjà entraîné sur des textes publics, le glossaire part du référentiel ROME, le tri appris est neutre au départ. Un **jeu de test fictif** (une cinquantaine de CV inventés) sert en attendant les vrais CV.
+- **Lecture des CV par règles** (sections, ROME, habilitations, dates) ; les CV difficiles partent en file de vérification humaine.
 
 **Fait**
 - README en français ([`README.md`](README.md)) et en anglais ([`README.en.md`](README.en.md)), avec liens de l'un à l'autre.
 - Ce carnet de bord, en français et en anglais ([`LOGBOOK.md`](LOGBOOK.md)).
-- Le README reflète la décision du 21 novembre : agent interne, sans API ni modèle de langage.
-
-**Reste à aligner** : `docs/ARCHITECTURE.md` et `docs/AGENT_IA.md` décrivent encore un modèle de langage interchangeable ; ils seront réécrits pour l'agent sans LLM.
+- `docs/ARCHITECTURE.md` et `docs/AGENT_IA.md` réécrits pour l'agent interne ; formats de CV, apprentissage, RGPD, feuille de route et serveur alignés (plus de prestataire d'IA, plus de clé d'IA).
 
 ---
 
@@ -34,8 +38,7 @@ Les entrées les plus récentes sont en haut.
 - Serveur : filtre de périmètre refait (rayon facultatif, plafond facultatif par société), 13 tests ajoutés, **107 tests** au total.
 - Documentation d'architecture mise à jour (sans Grok).
 
-**Question ouverte**
-- Faut-il un **petit modèle local de similarité** (il tourne sur le serveur, sans API, ne rédige rien) pour rapprocher les métiers voisins que le glossaire ne connaît pas encore ? Ou **zéro modèle**, avec un glossaire plus fourni au départ ?
+**Question posée ce jour-là** : petit modèle local de similarité, ou zéro modèle ? *Tranchée le 3 décembre : petit modèle local.*
 
 ---
 
@@ -75,16 +78,17 @@ Les entrées les plus récentes sont en haut.
 | Affichage | Prénom seul, aucune coordonnée, aucun employeur | Oct. 2026 |
 | Validation | Un humain relit avant chaque envoi et valide chaque équivalence du glossaire | Oct. 2026 |
 | Agent | Interne, sans API, sans modèle de langage ; RAG côté recherche | 21 nov. 2026 |
-| Recherche | Mots exacts + glossaire + ROME, re-tri, tri appris par société | 21 nov. 2026 |
+| Modèle | Un petit modèle local de similarité, dans CVlink, sans API ; démarre sans aucun CV | 3 déc. 2026 |
+| Recherche | Mots exacts + glossaire + ROME + petit modèle local, tri appris par société | 3 déc. 2026 |
+| Lecture des CV | Par règles ; file de vérification humaine sous un score de confiance de 0,6 | 3 déc. 2026 |
 | Périmètre | Au choix à chaque demande : 10 à 50 km, autre valeur ou aucun ; calculé par le code | 21 nov. 2026 |
 | Carte | Candidats placés à la commune, jamais à l'adresse | 21 nov. 2026 |
-| Apprentissage | Par les données (retours, glossaire), cloisonné par société | 26 oct. 2026 |
+| Apprentissage | En continu, par les données (CV reçus, retours, glossaire), cloisonné par société ; nouveau tri mis en service seulement s'il fait mieux | 3 déc. 2026 |
 
 ## Prochaines étapes
 
-1. Trancher : petit modèle local de similarité, ou zéro modèle.
-2. Réécrire `docs/ARCHITECTURE.md` et `docs/AGENT_IA.md` pour l'agent sans LLM.
-3. Refaire le prototype pour qu'il fonctionne entièrement par règles, sans l'IA de Claude.
-4. Constituer un **jeu de test** : 30 à 50 demandes avec les profils que des recruteurs auraient retenus.
-5. Côté serveur : géocodage à l'import (Base Adresse Nationale), recherche, glossaire et ROME, tri appris.
-6. Passer le dépôt GitHub en **privé** (il est public).
+1. Constituer le **jeu de test fictif** : une cinquantaine de CV inventés, 30 à 50 demandes avec les profils que des recruteurs auraient retenus.
+2. Refaire le prototype pour qu'il fonctionne par règles, sans l'IA de Claude.
+3. Côté serveur : lecture des CV par règles, choix du petit modèle local sur le jeu de test, recherche, glossaire et ROME, tri appris.
+4. Géocodage à l'import (Base Adresse Nationale) et vraie carte.
+5. Passer le dépôt GitHub en **privé** (il est public).

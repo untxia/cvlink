@@ -3,7 +3,7 @@
 </p>
 
 <p align="center"><strong>The right profile, in the right place.</strong><br>
-Software that turns a CV database into ready-to-send candidate shortlists, prepared by an in-house agent and approved by a recruiter.</p>
+Software that turns a CV database into ready-to-send candidate shortlists, prepared by an in-house agent that keeps learning, and approved by a recruiter.</p>
 
 <p align="center"><a href="README.md">Français</a> · <strong>English</strong> · <a href="LOGBOOK.md">Logbook</a></p>
 
@@ -42,15 +42,15 @@ Presenting candidates takes time and is done poorly:
 
 ## The agent: in-house, no API, no language model
 
-*Decision of 21 November 2026.* CVlink sends no CV to any outside service and uses no large language model (LLM). The agent relies on the **retrieval** half of RAG:
+*Decisions of 21 November and 3 December 2026.* CVlink sends no CV to any outside service and uses no large language model (LLM). The agent relies on the **retrieval** half of RAG:
 
 - **CV reading** by code (PDF, HTML, text, JSON Resume), detecting jobs, certifications (French forklift licences "CACES", driving licences…) and years of experience with rules and the French **ROME** job taxonomy (France Travail);
-- **search** by exact terms, the company's **glossary** of synonyms, and typo tolerance;
+- **search** by exact terms, the company's **glossary** of synonyms, and by meaning thanks to a **small local similarity model** that stays inside CVlink (no API; it writes nothing);
 - **requirement checks by code**, with the proof taken from the CV;
 - **explanations** built from sentence templates ("Forklift driver for 5 years · CACES 3 found in CV");
 - **learning**: Keep / Remove decisions train a small ranking model for each company, and every equivalence approved by a human enriches the glossary.
 
-Still open: whether to add a **small local similarity model** (no API, it writes nothing) to match related jobs the glossary does not know yet. See the [logbook](LOGBOOK.md).
+**It starts from zero**: no CVs and no CV model are needed. The small local model ships already trained on public text, the glossary starts from the ROME taxonomy, and the learned ranking is neutral at first. From then on, every CV received and every recruiter decision improve it, company by company. Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (French).
 
 > The **prototype** (`app/`) still uses the AI built into pages published in Claude, for demonstration only. It will be rebuilt to work entirely on rules.
 
@@ -66,7 +66,7 @@ Still open: whether to add a **small local similarity model** (no API, it writes
 | Answering a request: chosen radius (10–50 km, other value or none), map, suggestion to widen | Prototype |
 | Per-company learning: Keep / Remove with reason, proven requirements, approved glossary, log | Prototype (stored in the browser) |
 | CV cleaning, reading PDF / HTML / text / JSON Resume, radius filter, database schema | Done — [`server/`](server/README.md), 107 tests |
-| In-house agent without LLM (rules, glossary, ROME, learned ranking) | To do |
+| In-house agent: small local model, rules, glossary, ROME, learned ranking | To do |
 | Reading scans (OCR), Word, interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |
 | Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |
 | Address geocoding (French national address base), real map | To do |
@@ -127,7 +127,7 @@ Reading + cleaning (code) → canonical profile, geocoded location, EU-hosted da
    │
    ├─ chosen radius (or none), availability, organisation   ← code
    ▼
-In-house agent: search (terms + glossary + ROME) → requirement checks → company's learned ranking
+In-house agent: search (terms + glossary + ROME + small local model) → requirement checks → learned ranking
    │  at most 5 profiles, with proofs and reasons
    ▼
 Recruiter: keeps / removes, copies the block  →  sends from their own email

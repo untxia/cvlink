@@ -8,14 +8,18 @@ Most recent entries first.
 
 ---
 
-## 3 December 2026 — Bilingual documentation
+## 3 December 2026 — Small local model, continuous learning, bilingual docs
+
+**Decisions**
+- **The agent uses a small local similarity model** that stays inside CVlink: no API, no language model, it writes nothing. It matches related jobs the glossary does not know yet.
+- **It learns continuously**: every CV received is searchable at once and enriches the glossary (after human approval); every recruiter decision trains that company's ranking, retrained each night and put into service only if it does at least as well as before.
+- **Starting from zero**: there are no CVs and no CV model yet, and that is not a blocker. The small model ships already trained on public text, the glossary starts from the ROME taxonomy, and the learned ranking is neutral at first. A **fictional test set** (about fifty invented CVs) is used until real CVs arrive.
+- **CVs are read by rules** (sections, ROME, certifications, dates); difficult CVs go to a human review queue.
 
 **Done**
 - README in French ([`README.md`](README.md)) and English ([`README.en.md`](README.en.md)), linked to each other.
 - This logbook, in French ([`CARNET_DE_BORD.md`](CARNET_DE_BORD.md)) and English.
-- The README reflects the 21 November decision: in-house agent, no API, no language model.
-
-**Still to align**: `docs/ARCHITECTURE.md` and `docs/AGENT_IA.md` still describe a swappable language model; they will be rewritten for the no-LLM agent.
+- `docs/ARCHITECTURE.md` and `docs/AGENT_IA.md` rewritten for the in-house agent; CV formats, learning, GDPR, roadmap and server docs aligned (no AI provider, no AI key).
 
 ---
 
@@ -34,8 +38,7 @@ Most recent entries first.
 - Server: radius filter rebuilt (optional radius, optional per-company cap), 13 tests added, **107 tests** in total.
 - Architecture documentation updated (Grok removed).
 
-**Open question**
-- Add a **small local similarity model** (runs on the server, no API, writes nothing) to match related jobs the glossary does not know yet? Or **no model at all**, with a richer glossary from the start?
+**Question raised that day**: small local similarity model, or no model at all? *Settled on 3 December: small local model.*
 
 ---
 
@@ -75,16 +78,17 @@ Most recent entries first.
 | Display | First name only, no contact details, no employers | Oct 2026 |
 | Review | A human reviews before every send and approves every glossary equivalence | Oct 2026 |
 | Agent | In-house, no API, no language model; RAG on the retrieval side | 21 Nov 2026 |
-| Search | Exact terms + glossary + ROME, re-ranking, ranking learned per company | 21 Nov 2026 |
+| Model | One small local similarity model, inside CVlink, no API; starts without any CV | 3 Dec 2026 |
+| Search | Exact terms + glossary + ROME + small local model, ranking learned per company | 3 Dec 2026 |
+| CV reading | By rules; human review queue below a confidence score of 0.6 | 3 Dec 2026 |
 | Radius | Chosen per request: 10 to 50 km, other value or none; computed by code | 21 Nov 2026 |
 | Map | Candidates placed at town level, never at their address | 21 Nov 2026 |
-| Learning | Through data (feedback, glossary), isolated per company | 26 Oct 2026 |
+| Learning | Continuous, through data (CVs received, feedback, glossary), isolated per company; a new ranking goes live only if it does better | 3 Dec 2026 |
 
 ## Next steps
 
-1. Decide: small local similarity model, or no model at all.
-2. Rewrite `docs/ARCHITECTURE.md` and `docs/AGENT_IA.md` for the no-LLM agent.
-3. Rebuild the prototype to run entirely on rules, without Claude's AI.
-4. Build a **test set**: 30 to 50 requests with the profiles recruiters would have chosen.
-5. Server side: geocoding at import (French national address base), search, glossary and ROME, learned ranking.
-6. Make the GitHub repository **private** (it is public).
+1. Build the **fictional test set**: about fifty invented CVs, 30 to 50 requests with the profiles recruiters would have chosen.
+2. Rebuild the prototype to run on rules, without Claude's AI.
+3. Server side: rule-based CV reading, choosing the small local model on the test set, search, glossary and ROME, learned ranking.
+4. Geocoding at import (French national address base) and a real map.
+5. Make the GitHub repository **private** (it is public).

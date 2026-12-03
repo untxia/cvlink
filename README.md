@@ -3,7 +3,7 @@
 </p>
 
 <p align="center"><strong>Le bon profil, au bon endroit.</strong><br>
-Le logiciel qui transforme une base de CV en propositions de candidats prêtes à envoyer, préparées par un agent interne et validées par un recruteur.</p>
+Le logiciel qui transforme une base de CV en propositions de candidats prêtes à envoyer, préparées par un agent interne qui apprend en continu et validées par un recruteur.</p>
 
 <p align="center"><strong>Français</strong> · <a href="README.en.md">English</a> · <a href="CARNET_DE_BORD.md">Carnet de bord</a></p>
 
@@ -40,15 +40,15 @@ Présenter des candidats prend du temps et se fait mal :
 
 ## L'agent : interne, sans API, sans modèle de langage
 
-*Décision du 21 novembre 2026.* CVlink n'envoie aucun CV à un service extérieur et n'utilise pas de modèle de langage (LLM). L'agent repose sur la partie **recherche** du RAG :
+*Décisions du 21 novembre et du 3 décembre 2026.* CVlink n'envoie aucun CV à un service extérieur et n'utilise pas de modèle de langage (LLM). L'agent repose sur la partie **recherche** du RAG :
 
 - **lecture des CV** par le code (PDF, HTML, texte, JSON Resume) et repérage des métiers, habilitations (CACES, permis…) et années d'expérience avec des règles et le **référentiel ROME** de France Travail ;
-- **recherche** par mots exacts, synonymes du **glossaire** de la société et tolérance aux fautes ;
+- **recherche** par mots exacts, synonymes du **glossaire** de la société, et par le sens grâce à un **petit modèle local de similarité** qui reste dans CVlink (sans API ; il ne rédige rien) ;
 - **vérification des critères par le code**, avec la preuve tirée du CV ;
 - **explications** sous forme de phrases types (« Cariste depuis 5 ans · CACES 3 trouvé dans le CV ») ;
 - **apprentissage** : les choix Garder / Retirer entraînent un petit modèle de tri propre à chaque société, et chaque équivalence validée par un humain enrichit le glossaire.
 
-Question encore ouverte : ajouter ou non un **petit modèle local de similarité** (sans API, il ne rédige rien) pour rapprocher les métiers voisins que le glossaire ne connaît pas encore. Voir le [carnet de bord](CARNET_DE_BORD.md).
+**Il démarre à zéro** : aucun CV ni aucun modèle de CV n'est nécessaire. Le petit modèle local est livré déjà entraîné sur des textes publics, le glossaire part du référentiel ROME, et le tri appris est neutre au départ. Ensuite, chaque CV reçu et chaque décision du recruteur l'améliorent, société par société. Détail dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 > Le **prototype** (`app/`) utilise encore l'IA intégrée aux pages publiées dans Claude, uniquement pour la démonstration. Il sera refait pour fonctionner entièrement par règles.
 
@@ -64,7 +64,7 @@ Question encore ouverte : ajouter ou non un **petit modèle local de similarité
 | Réponse à une demande : périmètre au choix (10 à 50 km, autre valeur ou aucun), carte, élargissement proposé | Prototype |
 | Apprentissage par société : Garder / Retirer avec motif, critères prouvés, glossaire validé, journal | Prototype (mémorisé dans le navigateur) |
 | Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, périmètre, schéma de base | Fait — [`server/`](server/README.md), 107 tests |
-| Agent interne sans LLM (règles, glossaire, ROME, tri appris) | À faire |
+| Agent interne : petit modèle local, règles, glossaire, ROME, tri appris | À faire |
 | Lecture des scans (OCR), Word, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
 | Géocodage des adresses (Base Adresse Nationale), vraie carte | À faire |
@@ -125,7 +125,7 @@ Lecture + nettoyage (code) → profil canonique, coordonnées géocodées, base 
    │
    ├─ périmètre au choix (rayon ou aucun), disponibilité, organisation   ← code
    ▼
-Agent interne : recherche (mots + glossaire + ROME) → vérification des critères → tri appris de la société
+Agent interne : recherche (mots + glossaire + ROME + petit modèle local) → vérification des critères → tri appris
    │  5 profils au plus, avec preuves et raisons
    ▼
 Recruteur : garde / retire, copie le bloc  →  envoi depuis sa messagerie

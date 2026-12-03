@@ -12,12 +12,12 @@ Un CV contient : identité, coordonnées, adresse, parcours, parfois âge, photo
 |---|---|---|
 | Import depuis la source des CV | CV complet | Serveur CVlink uniquement |
 | Géocodage | Adresse → coordonnées | Service de géocodage ; seules les coordonnées sont conservées pour la recherche |
-| Assistant IA | **Fiche nettoyée** (sans nom, adresse, téléphone, e-mail, employeurs) | Prestataire d'IA |
+| Agent interne | Profil nettoyé (sans nom, adresse, téléphone, e-mail, employeurs) | Serveur CVlink uniquement : pas d'API, pas de prestataire d'IA |
 | Mailing | Prénom, poste, expérience, disponibilité + lien vers une fiche résumée | Entreprise destinataire |
 
 ## Rôles
 
-Quand CVlink est proposé à des organisations clientes, **l'organisation est responsable de traitement** pour les CV de ses candidats et **CVlink est son sous-traitant** : un contrat de sous-traitance (art. 28) est nécessaire, ainsi que la liste de ses propres sous-traitants (hébergeur, prestataire d'IA).
+Quand CVlink est proposé à des organisations clientes, **l'organisation est responsable de traitement** pour les CV de ses candidats et **CVlink est son sous-traitant** : un contrat de sous-traitance (art. 28) est nécessaire, ainsi que la liste de ses propres sous-traitants (hébergeur, service de géocodage ; aucun prestataire d'IA).
 
 ## Principes appliqués
 
@@ -30,7 +30,7 @@ Quand CVlink est proposé à des organisations clientes, **l'organisation est re
 ## Points à valider avant la mise en service
 
 1. **Base légale** et information des candidats : mention dans le dossier d'inscription ou la politique de confidentialité de l'organisation que le profil peut être présenté à des entreprises clientes sous forme résumée (prénom seul, sans coordonnées). Vérifier si un **consentement** est requis pour une présentation sous forme de lien.
-2. **Prestataire d'IA** (si le modèle de langage n'est pas auto-hébergé) : contrat de traitement (DPA), pas d'entraînement sur les données, lieu de traitement, durée de conservation, transferts hors UE. Si les garanties manquent, retirer l'IA du traitement des CV complets ou changer de prestataire.
+2. **Pas de prestataire d'IA** : l'agent est interne, aucun CV ne sort de CVlink. Les sous-traitants à couvrir par un contrat sont l'hébergeur de la base et, le cas échéant, le service de géocodage (qui ne reçoit que des adresses).
 3. **Analyse d'impact (AIPD)** : à envisager, le traitement automatisé de profils de candidats étant un cas à risque.
 4. **Durée de conservation** des CV et des liens de fiche (expiration automatique).
 5. **Droits des personnes** : accès, rectification, effacement, opposition — prévoir la suppression d'un candidat de la base et des liens actifs.
