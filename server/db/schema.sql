@@ -47,6 +47,8 @@ create table if not exists candidats (
   prenom          text not null check (prenom ~ '^[[:alpha:]][[:alpha:]''’-]*$'),
   latitude        double precision check (latitude  between -90  and 90),
   longitude       double precision check (longitude between -180 and 180),
+  -- Département (code INSEE : « 17 », « 2A », « 974 ») issu du géocodage, pour la recherche par département ou région.
+  departement     text check (departement ~ '^(0[1-9]|[1-8][0-9]|9[0-5]|2[AB]|97[1-46])$'),
   disponible      boolean not null default true,
   disponible_le   date,
   cree_le         timestamptz not null default now(),
@@ -55,6 +57,7 @@ create table if not exists candidats (
 );
 create index if not exists idx_candidats_org on candidats (organisation_id);
 create index if not exists idx_candidats_org_dispo on candidats (organisation_id, disponible);
+create index if not exists idx_candidats_org_dep on candidats (organisation_id, departement);
 
 -- ---------------------------------------------------------------------------
 -- CV complets : lisibles par le serveur d'import uniquement

@@ -27,7 +27,7 @@ Présenter des candidats prend du temps et se fait mal :
 ## La solution
 
 1. Le recruteur saisit la **demande d'un client** : poste, lieu de la mission, disponibilité.
-2. Il choisit le **périmètre** : 10, 20, 30, 40 ou 50 km, une autre valeur, ou **aucun périmètre**. Le filtre est calculé par le code, jamais par l'agent.
+2. Il choisit la **zone de recherche** : un rayon (10, 20, 30, 40, 50 km ou une autre valeur), un ou plusieurs **départements**, une **région** entière, ou **aucune zone**. Le filtre est calculé par le code, jamais par l'agent.
 3. L'**agent interne** retrouve et classe les profils qui conviennent : même métier, ou compétences qui permettent de tenir le poste. Chaque critère est noté *oui / non / à confirmer*, avec la ligne du CV qui le prouve.
 4. Le recruteur **garde ou retire** chaque profil (avec un motif) ; CVlink **apprend** de ces choix, société par société.
 5. Il copie le **bloc de mailing** dans sa messagerie. Chaque prénom ouvre une **fiche CV résumée** : ce que la personne a fait, pas qui elle est ni où elle a travaillé.
@@ -63,9 +63,9 @@ Présenter des candidats prend du temps et se fait mal :
 | Liste de candidats, recherche, filtre par poste | Prototype |
 | Bloc de mailing copiable dans une messagerie (tableau HTML) | Prototype |
 | Fiche CV résumée au clic sur un prénom | Prototype |
-| Réponse à une demande : périmètre au choix (10 à 50 km, autre valeur ou aucun), carte, élargissement proposé | Prototype |
+| Réponse à une demande : zone au choix (rayon de 10 à 50 km ou autre, départements, régions, ou aucune), carte, élargissement proposé | Prototype |
 | Apprentissage par société : Garder / Retirer avec motif, critères prouvés, glossaire validé, journal | Prototype (mémorisé dans le navigateur) |
-| Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, périmètre, schéma de base | Fait — [`server/`](server/README.md), 107 tests |
+| Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, zone (rayon, départements, régions), schéma de base | Fait — [`server/`](server/README.md), 118 tests |
 | Agent interne : petit modèle local, règles, glossaire, ROME, tri appris | À faire |
 | Lecture des scans (OCR), Word, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |

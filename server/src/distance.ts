@@ -1,9 +1,13 @@
+import { isDepartementCode } from "./departements.js";
+
 /**
  * Filtre dur : organisation, disponibilité et périmètre.
  * Calculé par le CODE, jamais par l'IA.
  *
- * Le périmètre est choisi par le recruteur à chaque demande :
+ * La zone est choisie par le recruteur à chaque demande :
  *  - un rayon en km (10, 20, 30, 40, 50 ou une autre valeur) : seuls les candidats du cercle sont examinés ;
+ *  - un ou plusieurs départements, ou des régions entières (voir `departements.ts`) : seuls les candidats
+ *    domiciliés dans ces départements sont examinés ;
  *  - `null` = aucun périmètre : tous les candidats de l'organisation sont examinés sur leur parcours,
  *    la distance est seulement calculée pour être AFFICHÉE et n'entre pas dans le classement.
  * L'IA ne reçoit jamais ni l'adresse, ni les coordonnées, ni la distance.
@@ -21,6 +25,8 @@ export interface CandidateGeo {
   organisationId: string;
   /** Coordonnées géocodées une seule fois à l'import ; null si l'adresse n'a pas pu être trouvée. */
   point: GeoPoint | null;
+  /** Code du département (« 17 », « 2A », « 974 »), issu du géocodage ; null ou absent si inconnu. */
+  departement?: string | null;
   disponible: boolean;
 }
 
@@ -39,8 +45,10 @@ export interface EligibilityQuery {
   organisationId: string;
   /** Lieu de la mission. Obligatoire avec un périmètre ; facultatif sans (sert alors à afficher la distance). */
   center?: GeoPoint | null;
-  /** Rayon en km, ou null pour « aucun périmètre ». */
+  /** Rayon en km, ou null pour « aucun périmètre » ou pour une recherche par départements. */
   radiusKm: number | null;
+  /** Codes des départements à examiner (une région = ses départements, voir `departementsDeZones`). Exclusif avec `radiusKm`. */
+  departements?: readonly string[] | null;
   /** Plafond éventuel fixé par l'organisation (null ou absent = pas de plafond). */
   maxRadiusKm?: number | null;
   /** Ne garder que les candidats disponibles (par défaut : oui). */
@@ -52,8 +60,10 @@ export interface EligibilityResult<T extends CandidateGeo = CandidateGeo> {
   eligible: EligibleCandidate<T>[];
   /** Candidats hors du cercle, du plus proche au plus éloigné (pour proposer d'élargir). Toujours vide sans périmètre. */
   outside: OutsideCandidate<T>[];
-  /** Candidats sans lieu connu : écartés avec un périmètre (on ne devine pas), examinés sans périmètre. */
+  /** Candidats sans lieu connu : écartés avec un rayon ou des départements (on ne devine pas), examinés sans zone. */
   unknownLocation: number;
+  /** Recherche par départements : candidats des AUTRES départements, regroupés, du plus fourni au moins fourni (pour proposer d'en ajouter un). */
+  otherDepartements: { departement: string; count: number }[];
 }
 
 /** Rayons proposés dans l'interface. Une autre valeur reste possible. */
@@ -109,10 +119,17 @@ export function searchScope<T extends CandidateGeo>(
   candidates: readonly T[],
   query: EligibilityQuery,
 ): EligibilityResult<T> {
-  const { organisationId, center = null, radiusKm, maxRadiusKm = null, onlyAvailable = true } = query;
+  const { organisationId, center = null, radiusKm, maxRadiusKm = null, onlyAvailable = true, departements = null } = query;
 
   if (!organisationId) throw new Error("Organisation obligatoire.");
   checkRadius(radiusKm, maxRadiusKm);
+  let deptSet: Set<string> | null = null;
+  if (departements !== null) {
+    if (radiusKm !== null) throw new RangeError("Choisissez un rayon OU des départements, pas les deux.");
+    if (!departements.length) throw new RangeError("Choisissez au moins un département ou une région.");
+    for (const d of departements) if (!isDepartementCode(d)) throw new RangeError(`Département inconnu : ${d}`);
+    deptSet = new Set(departements);
+  }
   if (radiusKm !== null && !isValidPoint(center)) {
     throw new RangeError("Lieu de la mission invalide : obligatoire avec un périmètre.");
   }
@@ -121,13 +138,22 @@ export function searchScope<T extends CandidateGeo>(
   const eligible: EligibleCandidate<T>[] = [];
   const outside: OutsideCandidate<T>[] = [];
   let unknownLocation = 0;
+  const others = new Map<string, number>();
 
   for (const candidate of candidates) {
     if (candidate.organisationId !== organisationId) continue;
     if (onlyAvailable && !candidate.disponible) continue;
     const distanceKm = center && isValidPoint(candidate.point) ? haversineKm(center, candidate.point) : null;
-    if (!isValidPoint(candidate.point)) unknownLocation++;
 
+    if (deptSet) {
+      const dep = candidate.departement ?? null;
+      if (!dep || !isDepartementCode(dep)) { unknownLocation++; continue; } // on ne devine pas
+      if (deptSet.has(dep)) eligible.push({ candidate, distanceKm });
+      else others.set(dep, (others.get(dep) ?? 0) + 1);
+      continue;
+    }
+
+    if (!isValidPoint(candidate.point)) unknownLocation++;
     if (radiusKm === null) {
       eligible.push({ candidate, distanceKm });
     } else if (distanceKm === null) {
@@ -141,7 +167,10 @@ export function searchScope<T extends CandidateGeo>(
 
   if (radiusKm !== null) eligible.sort((x, y) => (x.distanceKm as number) - (y.distanceKm as number));
   outside.sort((x, y) => x.distanceKm - y.distanceKm);
-  return { eligible, outside, unknownLocation };
+  const otherDepartements = [...others]
+    .map(([departement, count]) => ({ departement, count }))
+    .sort((a, b) => b.count - a.count || a.departement.localeCompare(b.departement));
+  return { eligible, outside, unknownLocation, otherDepartements };
 }
 
 /** Candidats à examiner (raccourci de `searchScope`). */

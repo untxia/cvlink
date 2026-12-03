@@ -29,7 +29,7 @@ Presenting candidates takes time and is done poorly:
 ## The solution
 
 1. The recruiter enters the **client's request**: job, job site, start date.
-2. They pick a **search radius**: 10, 20, 30, 40 or 50 km, any other value, or **no radius at all**. The filter is computed by code, never by the agent.
+2. They pick the **search area**: a radius (10, 20, 30, 40, 50 km or any other value), one or more **départements** (French counties), a whole **region**, or **no area at all**. The filter is computed by code, never by the agent.
 3. The **in-house agent** finds and ranks suitable profiles: same job, or skills that make the candidate able to do it. Each requirement is marked *yes / no / to be confirmed*, with the line from the CV that proves it.
 4. The recruiter **keeps or removes** each profile (with a reason); CVlink **learns** from these choices, company by company.
 5. They paste the **mailing block** into their email client. Each first name opens a **summarised CV card**: what the person has done, not who they are or where they worked.
@@ -65,9 +65,9 @@ Presenting candidates takes time and is done poorly:
 | Candidate list, search, filter by job | Prototype |
 | Mailing block that pastes into an email client (HTML table) | Prototype |
 | Summarised CV card when clicking a first name | Prototype |
-| Answering a request: chosen radius (10–50 km, other value or none), map, suggestion to widen | Prototype |
+| Answering a request: chosen area (10–50 km radius or other, départements, regions, or none), map, suggestion to widen | Prototype |
 | Per-company learning: Keep / Remove with reason, proven requirements, approved glossary, log | Prototype (stored in the browser) |
-| CV cleaning, reading PDF / HTML / text / JSON Resume, radius filter, database schema | Done — [`server/`](server/README.md), 107 tests |
+| CV cleaning, reading PDF / HTML / text / JSON Resume, area filter (radius, départements, regions), database schema | Done — [`server/`](server/README.md), 118 tests |
 | In-house agent: small local model, rules, glossary, ROME, learned ranking | To do |
 | Reading scans (OCR), Word, interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |
 | Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |

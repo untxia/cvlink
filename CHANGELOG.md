@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Recherche par département ou région
+
+- Prototype : zone de recherche « Département ou région… » (un ou plusieurs départements, régions entières), saisie par numéro ou par nom, suggestion d'ajouter le département voisin le plus fourni.
+- Serveur : `src/departements.ts` (101 départements, 18 régions, `departementsDeZones`), recherche par départements dans `searchScope`, colonne `candidats.departement` ; 118 tests.
+- Version en ligne via GitHub Pages (`index.html` à la racine).
+
 ## [Non publié] — Agent interne avec petit modèle local
 
 - Architecture réécrite : agent interne sans API ni modèle de langage ; petit modèle local de similarité (ONNX, sur processeur) ; lecture des CV par règles ; vérification des critères par le code ; explications en phrases types ; tri appris par société.

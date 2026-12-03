@@ -8,6 +8,17 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 3 décembre 2026 (soir) — Recherche par département ou région
+
+**Décision** : en plus du rayon, le recruteur peut chercher **par département** (un ou plusieurs) ou **par région entière**.
+
+**Fait**
+- Prototype : choix « Département ou région… » dans la zone de recherche ; saisie par numéro (« 17 ») ou par nom (« Gironde », « Nouvelle-Aquitaine ») avec suggestions ; plusieurs choix possibles, retirables ; proposition d'ajouter le département voisin le plus fourni.
+- Serveur : liste des 101 départements et 18 régions, recherche par départements dans `searchScope`, colonne `departement` dans la base ; 11 tests ajoutés, **118 tests** au total.
+- Prototype en ligne : [untxia.github.io/cvlink](https://untxia.github.io/cvlink/).
+
+---
+
 ## 3 décembre 2026 — Petit modèle local, apprentissage continu, documentation bilingue
 
 **Décisions**
@@ -81,7 +92,7 @@ Les entrées les plus récentes sont en haut.
 | Modèle | Un petit modèle local de similarité, dans CVlink, sans API ; démarre sans aucun CV | 3 déc. 2026 |
 | Recherche | Mots exacts + glossaire + ROME + petit modèle local, tri appris par société | 3 déc. 2026 |
 | Lecture des CV | Par règles ; file de vérification humaine sous un score de confiance de 0,6 | 3 déc. 2026 |
-| Périmètre | Au choix à chaque demande : 10 à 50 km, autre valeur ou aucun ; calculé par le code | 21 nov. 2026 |
+| Zone de recherche | Au choix à chaque demande : rayon (10 à 50 km ou autre), départements, régions, ou aucune ; calculée par le code | 3 déc. 2026 |
 | Carte | Candidats placés à la commune, jamais à l'adresse | 21 nov. 2026 |
 | Apprentissage | En continu, par les données (CV reçus, retours, glossaire), cloisonné par société ; nouveau tri mis en service seulement s'il fait mieux | 3 déc. 2026 |
 

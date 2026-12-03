@@ -1,4 +1,5 @@
 export * from "./distance.js";
+export * from "./departements.js";
 export * from "./fiche.js";
 export * from "./sanitize.js";
 export * from "./cv/receive.js";

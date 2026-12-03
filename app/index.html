@@ -131,7 +131,8 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 .rq-in label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .rq-in textarea, .rq-in input, .rq-in select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; width: 100%; min-width: 0; }
 .rq-in textarea { min-height: 110px; resize: vertical; }
-.rq-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+.rq-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 560px) { .rq-row { grid-template-columns: minmax(0, 1fr); } }
 .rq-in .status { padding: 0; }
 .prop { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface); }
 .prop b { font-weight: 600; }
@@ -139,6 +140,14 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 .prop .tag { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
 .rq-note { color: var(--muted); font-size: 13px; }
 .rq-km { display: flex; gap: 6px; }
+.rq-dept { margin-top: 10px; }
+.rq-dept-add { display: flex; gap: 6px; }
+.rq-dept-add input { flex: 1 1 auto; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 13px; border: 1px solid var(--accent); }
+.chip button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 999px; }
+.chip button:focus-visible { outline: 2px solid var(--accent); }
+.chips .hint { font-size: 13px; color: var(--muted); }
 .rq-km input { max-width: 90px; }
 .rq-map { margin: 4px 0 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface-2); }
 .rq-map svg { display: block; width: 100%; height: auto; }
@@ -262,10 +271,16 @@ ul.list { list-style: none; margin: 0; padding: 0; }
         <textarea id="rq-need" placeholder="Ex. Cariste CACES 3 pour une mission de 3 semaines, équipe du matin, début lundi"></textarea>
         <div class="rq-row">
           <div><label for="rq-lieu">Lieu de la mission</label><select id="rq-lieu"></select></div>
-          <div><label for="rq-km">Périmètre</label><div class="rq-km"><select id="rq-km">
+          <div><label for="rq-km">Zone de recherche</label><div class="rq-km"><select id="rq-km">
             <option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="40">40 km</option><option value="50">50 km</option>
-            <option value="autre">Autre…</option><option value="none">Aucun périmètre</option>
+            <option value="autre">Autre rayon…</option><option value="dept">Département ou région…</option><option value="none">Aucun périmètre</option>
           </select><input id="rq-km-other" type="number" min="1" max="1000" step="1" placeholder="km" aria-label="Rayon personnalisé, en kilomètres" hidden></div></div>
+        </div>
+        <div class="rq-dept" id="rq-dept" hidden>
+          <label for="rq-dept-in">Départements ou régions</label>
+          <div class="rq-dept-add"><input id="rq-dept-in" list="rq-dept-list" autocomplete="off" placeholder="Ex. 17, Gironde, Nouvelle-Aquitaine"><button class="btn ghost sm" id="rq-dept-btn" type="button">Ajouter</button></div>
+          <datalist id="rq-dept-list"></datalist>
+          <div class="chips" id="rq-dept-chips" aria-live="polite"></div>
         </div>
         <p class="rq-note" id="rq-scope"></p>
         <div class="ia-actions">
@@ -275,7 +290,7 @@ ul.list { list-style: none; margin: 0; padding: 0; }
         <p class="status" id="rq-status" role="status" aria-live="polite"></p>
         <figure class="rq-map">
           <svg id="rq-map" viewBox="0 0 400 250" role="img" aria-labelledby="rq-map-t"><title id="rq-map-t">Carte des candidats autour du lieu de la mission</title></svg>
-          <figcaption class="rq-note"><span class="rq-legend"><span class="l-mis">Mission</span><span class="l-in">Examiné</span><span class="l-out">Hors périmètre</span><span class="l-prop">Proposé</span></span>Points placés au niveau de la commune, jamais à l'adresse. Prototype : fond simplifié ; la version complète utilise une vraie carte (OpenStreetMap ou IGN).</figcaption>
+          <figcaption class="rq-note"><span class="rq-legend"><span class="l-mis">Mission</span><span class="l-in">Examiné</span><span class="l-out">Hors zone</span><span class="l-prop">Proposé</span></span>Points placés au niveau de la commune, jamais à l'adresse. Prototype : fond simplifié ; la version complète utilise une vraie carte (OpenStreetMap ou IGN).</figcaption>
         </figure>
       </div>
       <div class="rq-out" id="rq-out"><div class="ia-empty">Les profils proposés apparaissent ici, avec la raison du choix. Vous décidez ensuite de les mettre dans le bloc de mailing.</div></div>
@@ -808,11 +823,16 @@ var COMMUNES = {
   "Saintes": [45.7456, -0.6336], "Chaniers": [45.7167, -0.5750], "Les Gonds": [45.7333, -0.6417],
   "Saint-Georges-des-Coteaux": [45.7667, -0.6833], "Pons": [45.5792, -0.5517], "Cognac": [45.6950, -0.3290], "Royan": [45.6283, -1.0289]
 };
+/* Départements et régions (découpage 2016). Département de chaque commune du prototype. */
+var DEPTS = {"01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes", "06": "Alpes-Maritimes", "07": "Ardèche", "08": "Ardennes", "09": "Ariège", "10": "Aube", "11": "Aude", "12": "Aveyron", "13": "Bouches-du-Rhône", "14": "Calvados", "15": "Cantal", "16": "Charente", "17": "Charente-Maritime", "18": "Cher", "19": "Corrèze", "2A": "Corse-du-Sud", "2B": "Haute-Corse", "21": "Côte-d'Or", "22": "Côtes-d'Armor", "23": "Creuse", "24": "Dordogne", "25": "Doubs", "26": "Drôme", "27": "Eure", "28": "Eure-et-Loir", "29": "Finistère", "30": "Gard", "31": "Haute-Garonne", "32": "Gers", "33": "Gironde", "34": "Hérault", "35": "Ille-et-Vilaine", "36": "Indre", "37": "Indre-et-Loire", "38": "Isère", "39": "Jura", "40": "Landes", "41": "Loir-et-Cher", "42": "Loire", "43": "Haute-Loire", "44": "Loire-Atlantique", "45": "Loiret", "46": "Lot", "47": "Lot-et-Garonne", "48": "Lozère", "49": "Maine-et-Loire", "50": "Manche", "51": "Marne", "52": "Haute-Marne", "53": "Mayenne", "54": "Meurthe-et-Moselle", "55": "Meuse", "56": "Morbihan", "57": "Moselle", "58": "Nièvre", "59": "Nord", "60": "Oise", "61": "Orne", "62": "Pas-de-Calais", "63": "Puy-de-Dôme", "64": "Pyrénées-Atlantiques", "65": "Hautes-Pyrénées", "66": "Pyrénées-Orientales", "67": "Bas-Rhin", "68": "Haut-Rhin", "69": "Rhône", "70": "Haute-Saône", "71": "Saône-et-Loire", "72": "Sarthe", "73": "Savoie", "74": "Haute-Savoie", "75": "Paris", "76": "Seine-Maritime", "77": "Seine-et-Marne", "78": "Yvelines", "79": "Deux-Sèvres", "80": "Somme", "81": "Tarn", "82": "Tarn-et-Garonne", "83": "Var", "84": "Vaucluse", "85": "Vendée", "86": "Vienne", "87": "Haute-Vienne", "88": "Vosges", "89": "Yonne", "90": "Territoire de Belfort", "91": "Essonne", "92": "Hauts-de-Seine", "93": "Seine-Saint-Denis", "94": "Val-de-Marne", "95": "Val-d'Oise", "971": "Guadeloupe", "972": "Martinique", "973": "Guyane", "974": "La Réunion", "976": "Mayotte"};
+var REGIONS = {"Auvergne-Rhône-Alpes": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"], "Bourgogne-Franche-Comté": ["21", "25", "39", "58", "70", "71", "89", "90"], "Bretagne": ["22", "29", "35", "56"], "Centre-Val de Loire": ["18", "28", "36", "37", "41", "45"], "Corse": ["2A", "2B"], "Grand Est": ["08", "10", "51", "52", "54", "55", "57", "67", "68", "88"], "Hauts-de-France": ["02", "59", "60", "62", "80"], "Île-de-France": ["75", "77", "78", "91", "92", "93", "94", "95"], "Normandie": ["14", "27", "50", "61", "76"], "Nouvelle-Aquitaine": ["16", "17", "19", "23", "24", "33", "40", "47", "64", "79", "86", "87"], "Occitanie": ["09", "11", "12", "30", "31", "32", "34", "46", "48", "65", "66", "81", "82"], "Pays de la Loire": ["44", "49", "53", "72", "85"], "Provence-Alpes-Côte d'Azur": ["04", "05", "06", "13", "83", "84"], "Guadeloupe": ["971"], "Martinique": ["972"], "Guyane": ["973"], "La Réunion": ["974"], "Mayotte": ["976"]};
+var COMMUNE_DEPT = { "Saintes": "17", "Chaniers": "17", "Les Gonds": "17", "Saint-Georges-des-Coteaux": "17", "Pons": "17", "Cognac": "16", "Royan": "17" };
 /* Lieu de résidence : donnée interne, jamais affichée ni envoyée à l'IA ni mise dans le mail. */
 var GEO = { "7fd37fea10": "Saintes", "6f3ecdcf2b": "Chaniers", "99ab36be53": "Pons", "843afd9246": "Saint-Georges-des-Coteaux", "3556521348": "Cognac", "39c9447856": "Les Gonds" };
 var rq = { lieu: document.getElementById("rq-lieu"), km: document.getElementById("rq-km"), need: document.getElementById("rq-need"),
   run: document.getElementById("rq-run"), stop: document.getElementById("rq-stop"), status: document.getElementById("rq-status"), out: document.getElementById("rq-out"),
-  kmOther: document.getElementById("rq-km-other"), scope: document.getElementById("rq-scope"), map: document.getElementById("rq-map") };
+  kmOther: document.getElementById("rq-km-other"), dept: document.getElementById("rq-dept"), deptIn: document.getElementById("rq-dept-in"),
+  deptBtn: document.getElementById("rq-dept-btn"), deptChips: document.getElementById("rq-dept-chips"), deptList: document.getElementById("rq-dept-list"), scope: document.getElementById("rq-scope"), map: document.getElementById("rq-map") };
 var rqCtl = null, rqIds = [];
 Object.keys(COMMUNES).forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; rq.lieu.appendChild(o); });
 function rqSay(m, k) { rq.status.textContent = m; rq.status.className = "status" + (k ? " " + k : ""); }
@@ -821,30 +841,90 @@ function distKm(a, b) {
   var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-/* Périmètre choisi par le recruteur : un nombre de km, ou null = aucun périmètre. NaN = saisie invalide. */
+/* Périmètre choisi par le recruteur : un nombre de km, ou null = aucun périmètre (ou recherche par départements). NaN = saisie invalide. */
 function rqRadius() {
   var v = rq.km.value;
-  if (v === "none") return null;
+  if (v === "none" || v === "dept") return null;
   if (v === "autre") { var n = Math.round(parseFloat(rq.kmOther.value)); return n >= 1 && n <= 1000 ? n : NaN; }
   return parseInt(v, 10);
 }
-/* Filtre fait par le CODE. Avec périmètre : seuls les candidats du cercle sont examinés.
-   Sans périmètre : tous le sont (même sans lieu connu) ; la distance est seulement affichée. */
-function rqEligible(lieu, km) {
-  var pt = COMMUNES[lieu], inside = [], outside = [], unknown = 0, dist = {};
+/* Départements et régions choisis : [{ t: "d", code } | { t: "r", name }]. */
+var rqZones = [];
+function deptLabel(code) { return DEPTS[code] + " (" + code + ")"; }
+function zoneLabel(z) { return z.t === "d" ? deptLabel(z.code) : "Région " + z.name; }
+function rqDeptCodes() {
+  var set = {};
+  rqZones.forEach(function (z) { (z.t === "d" ? [z.code] : REGIONS[z.name]).forEach(function (c) { set[c] = 1; }); });
+  return Object.keys(set).sort();
+}
+function norm(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’']/g, "-").replace(/\s+/g, " ").trim(); }
+/* Comprend « 17 », « 17 — Charente-Maritime », « gironde », « Région Bretagne », « bretagne ». */
+function parseZone(txt) {
+  var t = norm(txt).replace(/^region\s+/, "r:"), m;
+  if (!t) return null;
+  if (t.indexOf("r:") === 0) { t = t.slice(2); var rn = Object.keys(REGIONS).filter(function (r) { return norm(r) === t; })[0]; return rn ? { t: "r", name: rn } : null; }
+  if ((m = t.match(/^(97[1-46]|2[ab]|\d{1,2})\b/))) { var code = m[1].toUpperCase(); if (/^\d$/.test(code)) code = "0" + code; if (DEPTS[code]) return { t: "d", code: code }; }
+  var d = Object.keys(DEPTS).filter(function (c) { return norm(DEPTS[c]) === t; });
+  if (d.length) return { t: "d", code: d[0] };
+  var r = Object.keys(REGIONS).filter(function (n) { return norm(n) === t; });
+  if (r.length) return { t: "r", name: r[0] };
+  var dp = Object.keys(DEPTS).filter(function (c) { return norm(DEPTS[c]).indexOf(t) === 0; });
+  var rp = Object.keys(REGIONS).filter(function (n) { return norm(n).indexOf(t) === 0; });
+  if (dp.length + rp.length === 1) return dp.length ? { t: "d", code: dp[0] } : { t: "r", name: rp[0] };
+  return null;
+}
+function rqZoneAdd(z) {
+  if (!z) return false;
+  var dup = rqZones.some(function (x) { return x.t === z.t && (x.code === z.code && x.name === z.name); });
+  if (!dup) rqZones.push(z);
+  return true;
+}
+function rqChipsDraw() {
+  rq.deptChips.innerHTML = rqZones.length ? rqZones.map(function (z, i) {
+    var lab = zoneLabel(z);
+    return '<span class="chip">' + esc(lab) + '<button type="button" data-zdel="' + i + '" aria-label="Retirer ' + esc(lab) + '">×</button></span>';
+  }).join("") : '<span class="hint">Aucun département choisi.</span>';
+}
+(function () {
+  var h = "";
+  Object.keys(DEPTS).forEach(function (c) { h += '<option value="' + c + ' — ' + esc(DEPTS[c]) + '"></option>'; });
+  Object.keys(REGIONS).forEach(function (n) { h += '<option value="Région ' + esc(n) + '"></option>'; });
+  rq.deptList.innerHTML = h;
+})();
+/* Zone choisie : { km } (rayon), { km: null, depts: null } (aucune), ou { km: null, depts: [...] } (départements). */
+function rqZone() {
+  if (rq.km.value === "dept") return { km: null, depts: rqDeptCodes() };
+  return { km: rqRadius(), depts: null };
+}
+/* Filtre fait par le CODE.
+   - Rayon : seuls les candidats du cercle sont examinés.
+   - Départements : seuls les candidats domiciliés dans ces départements (une région = ses départements).
+   - Aucune zone : tous (même sans lieu connu) ; la distance est seulement affichée. */
+function rqEligible(lieu, km, depts) {
+  var pt = COMMUNES[lieu], inside = [], outside = [], unknown = 0, dist = {}, others = {};
+  var dset = null; if (depts) { dset = {}; depts.forEach(function (c) { dset[c] = 1; }); }
   CANDS.forEach(function (c) {
     var h = GEO[c.id], d = h && COMMUNES[h] ? distKm(pt, COMMUNES[h]) : null;
     dist[c.id] = d;
+    if (dset) {
+      var dep = h ? COMMUNE_DEPT[h] : null;
+      if (!dep) { unknown++; return; }
+      if (dset[dep]) inside.push(c); else { outside.push({ c: c, d: d, dep: dep }); others[dep] = (others[dep] || 0) + 1; }
+      return;
+    }
     if (d === null) { unknown++; if (km === null) inside.push(c); return; }
     if (km === null || d <= km) inside.push(c); else outside.push({ c: c, d: d });
   });
-  outside.sort(function (a, b) { return a.d - b.d; });
-  return { inside: inside, outside: outside, unknown: unknown, dist: dist, km: km, lieu: lieu };
+  outside.sort(function (a, b) { return (a.d === null ? 1e9 : a.d) - (b.d === null ? 1e9 : b.d); });
+  var otherDepts = Object.keys(others).map(function (k) { return { code: k, n: others[k] }; }).sort(function (a, b) { return b.n - a.n || a.code.localeCompare(b.code); });
+  var mode = dset ? "dept" : km === null ? "none" : "km";
+  return { inside: inside, outside: outside, unknown: unknown, dist: dist, km: km, depts: depts, otherDepts: otherDepts, mode: mode, lieu: lieu,
+    key: mode === "dept" ? "d:" + depts.join(",") : mode === "km" ? "k:" + km : "none" };
 }
 var RQ_STEPS = [10, 20, 30, 40, 50, 75, 100, 150, 200];
 /* Plus petit rayon « rond » qui fait entrer au moins un candidat de plus. */
 function rqWiden(info) {
-  if (info.km === null || !info.outside.length) return null;
+  if (info.mode !== "km" || !info.outside.length) return null;
   var near = info.outside[0].d, km = null;
   for (var i = 0; i < RQ_STEPS.length; i++) if (RQ_STEPS[i] > info.km && RQ_STEPS[i] >= near) { km = RQ_STEPS[i]; break; }
   if (km === null) km = Math.ceil(near / 10) * 10;
@@ -852,6 +932,11 @@ function rqWiden(info) {
 }
 function distLabel(d) { return d === null || d === undefined ? "lieu non renseigné" : d < 1 ? "dans la commune de la mission" : "≈ " + Math.round(d) + " km de la mission"; }
 function rqScopeText(info) {
+  if (info.mode === "dept") {
+    var names = rqZones.map(zoneLabel).join(", ");
+    return "Zone : " + names + " : " + info.inside.length + " candidat(s) examiné(s), " + info.outside.length + " dans d'autres départements" +
+      (info.unknown ? ", " + info.unknown + " sans lieu connu (non examiné" + (info.unknown > 1 ? "s" : "") + ")" : "") + ". Calcul fait par la page, pas par l'IA.";
+  }
   if (info.km === null) return "Aucun périmètre : les " + info.inside.length + " candidats sont examinés sur leur parcours (métier, compétences, expériences). La distance n'entre pas dans le choix, elle est seulement affichée.";
   return "Périmètre de " + info.km + " km autour de " + info.lieu + " : " + info.inside.length + " candidat(s) examiné(s), " + info.outside.length + " au-delà" +
     (info.unknown ? ", " + info.unknown + " sans lieu connu (non examiné" + (info.unknown > 1 ? "s" : "") + ")" : "") + ". Calcul fait par la page, pas par l'IA.";
@@ -915,26 +1000,47 @@ function rqMapDraw(info, proposed) {
   });
   var m = [X([0, 0]), Y([0, 0])];
   svg.appendChild(svgEl("rect", { "class": "m-mission", x: m[0] - 5, y: m[1] - 5, width: 10, height: 10, transform: "rotate(45 " + m[0] + " " + m[1] + ")" }));
-  var lab = info.lieu + " (mission)", lw = lab.length * 6.2, lopt = [[0, 22], [0, -14], [-lw / 2 - 12, 4], [lw / 2 + 12, 4], [0, 34], [0, -26]], lp = lopt[0];
+  var lab = info.lieu + " (mission)", lw = lab.length * 6.4, lopt = [[0, 22], [0, -14], [-lw / 2 - 12, 4], [lw / 2 + 12, 4], [0, 34], [0, -26], [0, 46], [0, -38]], lp = null;
   for (var t = 0; t < lopt.length; t++) {
     var bx = [m[0] + lopt[t][0] - lw / 2, m[1] + lopt[t][1] - 9, m[0] + lopt[t][0] + lw / 2, m[1] + lopt[t][1] + 2];
     if (!hit(bx) && bx[0] >= 0 && bx[2] <= W) { lp = lopt[t]; break; }
   }
-  svg.appendChild(svgEl("text", { "class": "m-town-t", x: m[0] + lp[0], y: m[1] + lp[1], "text-anchor": "middle" }, lab));
+  if (lp) svg.appendChild(svgEl("text", { "class": "m-town-t", x: m[0] + lp[0], y: m[1] + lp[1], "text-anchor": "middle" }, lab)); // sinon : la légende « Mission » suffit
   var bar = [5, 10, 20, 50, 100].filter(function (k) { return k * sc <= 110; }).pop() || 5;
   svg.appendChild(svgEl("line", { "class": "m-scale", x1: 12, y1: H - 12, x2: 12 + bar * sc, y2: H - 12 }));
   svg.appendChild(svgEl("text", { "class": "m-scale-t", x: 16 + bar * sc, y: H - 8 }, bar + " km"));
 }
 function rqPreview() {
-  var km = rqRadius();
+  var z = rqZone();
   rq.kmOther.hidden = rq.km.value !== "autre";
-  if (km !== null && !(km > 0)) { rq.scope.textContent = "Indiquez un rayon entre 1 et 1000 km."; return; }
-  var info = rqEligible(rq.lieu.value, km), same = rqLast && rqLast.lieu === info.lieu && rqLast.km === km;
+  rq.dept.hidden = rq.km.value !== "dept";
+  if (rq.km.value === "dept") rqChipsDraw();
+  if (z.km !== null && !(z.km > 0)) { rq.scope.textContent = "Indiquez un rayon entre 1 et 1000 km."; return; }
+  if (z.depts && !z.depts.length) { rq.scope.textContent = "Choisissez au moins un département ou une région."; rqMapDraw(rqEligible(rq.lieu.value, null, null), null); return; }
+  var info = rqEligible(rq.lieu.value, z.km, z.depts), same = rqLast && rqLast.lieu === info.lieu && rqLast.info && rqLast.info.key === info.key;
   rq.scope.textContent = rqScopeText(info);
   rqMapDraw(info, same ? rqProps.filter(function (o) { return o.state === "kept"; }).map(function (o) { return o.c.id; }) : null);
 }
 rq.lieu.addEventListener("change", rqPreview);
-rq.km.addEventListener("change", function () { rqPreview(); if (rq.km.value === "autre") rq.kmOther.focus(); });
+rq.km.addEventListener("change", function () {
+  if (rq.km.value === "dept" && !rqZones.length && COMMUNE_DEPT[rq.lieu.value]) rqZoneAdd({ t: "d", code: COMMUNE_DEPT[rq.lieu.value] });
+  rqPreview();
+  if (rq.km.value === "autre") rq.kmOther.focus();
+  if (rq.km.value === "dept") rq.deptIn.focus();
+});
+function rqDeptSubmit() {
+  var v = rq.deptIn.value;
+  if (!v.trim()) return;
+  if (rqZoneAdd(parseZone(v))) { rq.deptIn.value = ""; rqPreview(); }
+  else rq.scope.textContent = "« " + v.trim() + " » : département ou région introuvable. Tapez un numéro (17) ou un nom (Gironde, Bretagne).";
+}
+rq.deptBtn.addEventListener("click", rqDeptSubmit);
+rq.deptIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); rqDeptSubmit(); } });
+rq.deptIn.addEventListener("change", function () { if (parseZone(rq.deptIn.value) && /—|^r[ée]gion /i.test(rq.deptIn.value)) rqDeptSubmit(); });
+rq.deptChips.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-zdel]"); if (!b) return;
+  rqZones.splice(parseInt(b.getAttribute("data-zdel"), 10), 1); rqPreview(); rq.deptIn.focus();
+});
 rq.kmOther.addEventListener("input", rqPreview);
 /* ---- Apprentissage par société : journal, retours structurés, glossaire (prototype : navigateur seul) ---- */
 var LEARN_KEY = "cvlink-learn-v1";
@@ -1037,7 +1143,7 @@ function rqDraw(res, info, lieu, km) {
             : '<span class="prop-state">Retiré : ' + esc(reasonLabel(o.reason)) + '</span><button class="btn ghost sm" type="button" data-act="undo">Remettre</button>') +
       '</div></div>';
   });
-  if (!rqProps.length) h = '<div class="ia-empty">Aucun profil ne convient' + (km === null ? '' : ' dans ce périmètre') + (res && res.remarque ? ' : ' + esc(str(res.remarque, 220)) : '.') + '</div>';
+  if (!rqProps.length) h = '<div class="ia-empty">Aucun profil ne convient' + (info.mode === "none" ? '' : ' dans cette zone') + (res && res.remarque ? ' : ' + esc(str(res.remarque, 220)) : '.') + '</div>';
   else if (res && res.remarque) h += '<p class="rq-note">' + esc(str(res.remarque, 220)) + '</p>';
   if (rqSugg.length) {
     h += '<div class="sugg"><b>Équivalences que l\'assistant a utilisées</b> — à valider pour la prochaine fois' + rqSugg.map(function (g, i) {
@@ -1046,6 +1152,10 @@ function rqDraw(res, info, lieu, km) {
   }
   h += '<p class="rq-note">' + esc(rqScopeText(info)) + '</p>';
   var wid = rqWiden(info);
+  if (info.mode === "dept" && info.otherDepts.length) {
+    var od = info.otherDepts[0];
+    h += '<div class="sugg">' + info.outside.length + ' candidat(s) dans d\'autres départements.<div class="row2"><button class="btn ghost sm" type="button" data-adddept="' + od.code + '">Ajouter ' + esc(deptLabel(od.code)) + ' (+' + od.n + ' candidat' + (od.n > 1 ? 's' : '') + ')</button><button class="btn ghost sm" type="button" data-widen="none">Sans périmètre</button></div></div>';
+  }
   if (wid && wid.n) h += '<div class="sugg">' + info.outside.length + ' candidat(s) au-delà de ' + km + ' km.<div class="row2"><button class="btn ghost sm" type="button" data-widen="' + wid.km + '">Élargir à ' + wid.km + ' km (+' + wid.n + ' candidat' + (wid.n > 1 ? 's' : '') + ')</button><button class="btn ghost sm" type="button" data-widen="none">Sans périmètre</button></div></div>';
   if (rqProps.length) h += '<div class="ia-actions"><button class="btn" id="rq-apply" type="button">Mettre les profils gardés dans le bloc de mailing</button></div>';
   rq.out.innerHTML = h;
@@ -1074,6 +1184,8 @@ function rqRender(res, info, lieu, km, need) {
 }
 rq.out.addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;
+  var ad = b.getAttribute("data-adddept");
+  if (ad) { rqZoneAdd({ t: "d", code: ad }); rqPreview(); rq.run.click(); return; }
   var w = b.getAttribute("data-widen");
   if (w) {
     var opt = rq.km.querySelector('option[value="' + w + '"]');
@@ -1107,9 +1219,10 @@ rq.run.addEventListener("click", function () {
   var need = rq.need.value.trim();
   if (need.length < 8) { rqSay("Décrivez d'abord le poste demandé.", "err"); return; }
   if (!sampleFn) { rqSay("L'assistant n'est pas disponible dans cet affichage.", "err"); return; }
-  var km = rqRadius();
+  var z = rqZone(), km = z.km;
   if (km !== null && !(km > 0)) { rqSay("Indiquez un rayon entre 1 et 1000 km, ou choisissez « Aucun périmètre ».", "err"); return; }
-  var lieu = rq.lieu.value, info = rqEligible(lieu, km);
+  if (z.depts && !z.depts.length) { rqSay("Choisissez au moins un département ou une région.", "err"); return; }
+  var lieu = rq.lieu.value, info = rqEligible(lieu, km, z.depts);
   if (!info.inside.length) { rqRender({ profils: [] }, info, lieu, km, need); rqSay(""); return; }
   rqCtl = new AbortController(); rq.run.disabled = true; rq.stop.hidden = false;
   rqSay("Recherche en cours…", "info");

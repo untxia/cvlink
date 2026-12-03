@@ -12,7 +12,7 @@
 | Lecture | Tout format → texte → profil canonique | — | `server/src/cv/*` (PDF, HTML, texte, JSON Resume : fait) + extraction par règles |
 | Nettoyage | Prénom seul, ni coordonnées ni employeurs | Règles dans la page | `server/src/sanitize.ts` (fait) |
 | Base | Profils nettoyés, coordonnées, vecteurs, glossaire, journal | Tableau JavaScript | PostgreSQL + pgvector + PostGIS (UE), cloisonné par société |
-| Périmètre | Rayon au choix ou aucun, disponibilité, société | `rqEligible` | `server/src/distance.ts` (fait) puis PostGIS |
+| Zone | Rayon au choix, départements ou régions, ou aucune ; disponibilité, société | `rqEligible` | `server/src/distance.ts` + `departements.ts` (faits) puis PostGIS |
 | **Agent interne** | Chercher, vérifier, classer, expliquer | IA de Claude (démonstration seulement) | Petit modèle local + règles + glossaire + tri appris |
 | Interface | Demande, carte, propositions, bloc de mailing, fiche CV | Page HTML | Application web protégée par identifiant |
 | Envoi | Mailing aux entreprises | Copier/coller | Idem au départ (validation humaine) |
@@ -60,11 +60,13 @@ Choisi **à chaque demande** par le recruteur ou la société :
 | Choix | Effet |
 |---|---|
 | **10, 20, 30, 40, 50 km** ou une autre valeur (1 à 1000 km) | Seuls les candidats du cercle sont examinés. Les candidats sans lieu connu sont écartés et **comptés**, jamais devinés. |
+| **Un ou plusieurs départements, ou des régions entières** | Seuls les candidats domiciliés dans ces départements sont examinés (une région = tous ses départements). Saisie par numéro (« 17 ») ou par nom (« Gironde », « Nouvelle-Aquitaine »). Les candidats sans département connu sont écartés et comptés. |
 | **Aucun périmètre** | Tous les candidats de la société sont examinés **sur leur parcours seulement**. La distance est affichée (« ≈ 45 km de la mission ») mais n'entre pas dans le classement. |
 
-- **Élargir** : avec un rayon, CVlink indique combien de candidats sont au-delà et propose le plus petit palier utile (« Élargir à 30 km, +2 candidats ») ou « Sans périmètre ».
+- **Élargir** : avec un rayon, CVlink indique combien de candidats sont au-delà et propose le plus petit palier utile (« Élargir à 30 km, +2 candidats ») ou « Sans périmètre ». Avec des départements, il propose d'ajouter le département voisin le plus fourni (« Ajouter Charente (16), +3 candidats »).
 - **Réglages de la société** : périmètre par défaut (20 km ou aucun) et plafond facultatif, qui ne s'applique pas au choix « aucun périmètre ».
-- Fait dans `server/src/distance.ts` (`searchScope`, `suggestWiderRadius`), testé.
+- Le **département** d'un candidat vient du géocodage à l'import (la Base Adresse Nationale le fournit avec les coordonnées) ; il est stocké dans `candidats.departement`.
+- Fait dans `server/src/distance.ts` (`searchScope`, `suggestWiderRadius`) et `server/src/departements.ts` (101 départements, 18 régions, `departementsDeZones`), testé.
 
 ### 2. Recherche
 

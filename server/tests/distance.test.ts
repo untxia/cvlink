@@ -7,6 +7,7 @@ import {
   suggestWiderRadius,
   type CandidateGeo,
 } from "../src/distance.js";
+import { DEPARTEMENTS, REGIONS, departementLabel, departementsDeZones, isDepartementCode } from "../src/departements.js";
 
 const PAU = { lat: 43.2951, lon: -0.3708 };
 const LESCAR = { lat: 43.3333, lon: -0.4333 }; // ~ 7 km de Pau
@@ -175,5 +176,88 @@ describe("suggestWiderRadius", () => {
   it("respecte le plafond de l'organisation", () => {
     expect(suggestWiderRadius(20, [{ distanceKm: 37 }], 30)).toBeNull();
     expect(suggestWiderRadius(20, [{ distanceKm: 26 }, { distanceKm: 37 }], 30)).toEqual({ radiusKm: 30, added: 1 });
+  });
+});
+
+describe("searchScope — par départements ou régions", () => {
+  const dcand = (id: string, departement: string | null, org = "org-A", point: CandidateGeo["point"] = null): CandidateGeo => ({
+    id, organisationId: org, point, disponible: true, departement,
+  });
+  const list = [
+    dcand("pau", "64", "org-A", PAU),
+    dcand("tarbes", "65", "org-A", TARBES),
+    dcand("bordeaux", "33", "org-A", BORDEAUX),
+    dcand("bayonne", "64"),
+    dcand("mont", "40"),
+    dcand("dax", "40"),
+    dcand("inconnu", null),
+    dcand("autre-org", "64", "org-B"),
+  ];
+
+  it("ne garde que les candidats des départements choisis", () => {
+    const res = searchScope(list, { organisationId: "org-A", radiusKm: null, departements: ["64"] });
+    expect(res.eligible.map((r) => r.candidate.id)).toEqual(["pau", "bayonne"]);
+  });
+
+  it("accepte plusieurs départements", () => {
+    const res = searchScope(list, { organisationId: "org-A", radiusKm: null, departements: ["64", "65"] });
+    expect(res.eligible.map((r) => r.candidate.id)).toEqual(["pau", "tarbes", "bayonne"]);
+  });
+
+  it("une région = tous ses départements", () => {
+    const deps = departementsDeZones([{ region: "Nouvelle-Aquitaine" }]);
+    expect(deps).toContain("64");
+    expect(deps).toContain("33");
+    expect(deps).not.toContain("65");
+    const res = searchScope(list, { organisationId: "org-A", radiusKm: null, departements: deps });
+    expect(res.eligible.map((r) => r.candidate.id)).toEqual(["pau", "bordeaux", "bayonne", "mont", "dax"]);
+  });
+
+  it("écarte et compte les candidats sans département connu, sans deviner", () => {
+    const res = searchScope(list, { organisationId: "org-A", radiusKm: null, departements: ["64"] });
+    expect(res.unknownLocation).toBe(1);
+  });
+
+  it("liste les autres départements, du plus fourni au moins fourni, pour proposer d'en ajouter", () => {
+    const res = searchScope(list, { organisationId: "org-A", radiusKm: null, departements: ["64"] });
+    expect(res.otherDepartements).toEqual([
+      { departement: "40", count: 2 },
+      { departement: "33", count: 1 },
+      { departement: "65", count: 1 },
+    ]);
+  });
+
+  it("calcule la distance pour l'afficher si le lieu de la mission est connu", () => {
+    const res = searchScope(list, { organisationId: "org-A", center: PAU, radiusKm: null, departements: ["64"] });
+    expect(res.eligible.find((r) => r.candidate.id === "pau")?.distanceKm).toBe(0);
+    expect(res.eligible.find((r) => r.candidate.id === "bayonne")?.distanceKm).toBeNull();
+  });
+
+  it("ne mélange jamais les organisations", () => {
+    const res = searchScope(list, { organisationId: "org-B", radiusKm: null, departements: ["64"] });
+    expect(res.eligible.map((r) => r.candidate.id)).toEqual(["autre-org"]);
+  });
+
+  it("refuse un rayon ET des départements, une liste vide ou un code inconnu", () => {
+    expect(() => searchScope(list, { organisationId: "org-A", center: PAU, radiusKm: 20, departements: ["64"] })).toThrow(RangeError);
+    expect(() => searchScope(list, { organisationId: "org-A", radiusKm: null, departements: [] })).toThrow(RangeError);
+    expect(() => searchScope(list, { organisationId: "org-A", radiusKm: null, departements: ["99"] })).toThrow(RangeError);
+  });
+});
+
+describe("départements et régions", () => {
+  it("couvre les 101 départements, chacun dans une seule région", () => {
+    expect(Object.keys(DEPARTEMENTS)).toHaveLength(101);
+    const all = Object.values(REGIONS).flat();
+    expect(all).toHaveLength(101);
+    expect(new Set(all).size).toBe(101);
+    for (const d of all) expect(isDepartementCode(d)).toBe(true);
+  });
+  it("donne un libellé lisible", () => {
+    expect(departementLabel("17")).toBe("Charente-Maritime (17)");
+    expect(departementLabel("2A")).toBe("Corse-du-Sud (2A)");
+  });
+  it("refuse une région inconnue", () => {
+    expect(() => departementsDeZones([{ region: "Atlantide" }])).toThrow(RangeError);
   });
 });

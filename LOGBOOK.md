@@ -8,6 +8,17 @@ Most recent entries first.
 
 ---
 
+## 3 December 2026 (evening) — Search by département or region
+
+**Decision**: besides a radius, the recruiter can search **by département** (one or more) or **by whole region**.
+
+**Done**
+- Prototype: "Département ou région…" choice in the search area; entry by number ("17") or name ("Gironde", "Nouvelle-Aquitaine") with suggestions; several choices, each removable; suggestion to add the neighbouring département with the most candidates.
+- Server: list of the 101 départements and 18 regions, search by départements in `searchScope`, `departement` column in the database; 11 tests added, **118 tests** in total.
+- Prototype online: [untxia.github.io/cvlink](https://untxia.github.io/cvlink/).
+
+---
+
 ## 3 December 2026 — Small local model, continuous learning, bilingual docs
 
 **Decisions**
@@ -81,7 +92,7 @@ Most recent entries first.
 | Model | One small local similarity model, inside CVlink, no API; starts without any CV | 3 Dec 2026 |
 | Search | Exact terms + glossary + ROME + small local model, ranking learned per company | 3 Dec 2026 |
 | CV reading | By rules; human review queue below a confidence score of 0.6 | 3 Dec 2026 |
-| Radius | Chosen per request: 10 to 50 km, other value or none; computed by code | 21 Nov 2026 |
+| Search area | Chosen per request: radius (10 to 50 km or other), départements, regions, or none; computed by code | 3 Dec 2026 |
 | Map | Candidates placed at town level, never at their address | 21 Nov 2026 |
 | Learning | Continuous, through data (CVs received, feedback, glossary), isolated per company; a new ranking goes live only if it does better | 3 Dec 2026 |
 
