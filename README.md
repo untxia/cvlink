@@ -3,7 +3,9 @@
 </p>
 
 <p align="center"><strong>Le bon profil, au bon endroit.</strong><br>
-Le logiciel qui transforme une base de CV en propositions de candidats prêtes à envoyer, préparées par une IA et validées par un recruteur.</p>
+Le logiciel qui transforme une base de CV en propositions de candidats prêtes à envoyer, préparées par un agent interne et validées par un recruteur.</p>
+
+<p align="center"><strong>Français</strong> · <a href="README.en.md">English</a> · <a href="CARNET_DE_BORD.md">Carnet de bord</a></p>
 
 ---
 
@@ -18,15 +20,15 @@ Présenter des candidats prend du temps et se fait mal :
 - les CV sont dans un logiciel ou sur un disque, les mails de présentation sont écrits à la main ;
 - les liens vers les CV ne fonctionnent que sur le poste de celui qui envoie ;
 - chaque CV contient des informations qui ne doivent pas partir chez le client (nom de famille, adresse, téléphone, anciens employeurs) ;
-- trouver, parmi des centaines de CV, les bons profils **près du lieu de la mission** relève de la recherche manuelle.
+- trouver, parmi des centaines de CV, les bons profils **pour le poste et près du lieu de la mission** relève de la recherche manuelle.
 
 ## La solution
 
-1. Le recruteur colle la **demande d'un client** : poste, lieu, disponibilité.
-2. Un **filtre de distance** (calculé par le code, pas par l'IA) garde les candidats du secteur.
-3. L'**assistant IA** propose les profils qui conviennent : même métier, ou compétences qui permettent de tenir le poste, avec la raison de chaque choix.
-4. Le recruteur **relit**, ajuste, et copie le **bloc de mailing** dans sa messagerie.
-5. Chaque prénom du mailing ouvre une **fiche CV résumée** : ce que la personne a fait, pas qui elle est ni où elle a travaillé.
+1. Le recruteur saisit la **demande d'un client** : poste, lieu de la mission, disponibilité.
+2. Il choisit le **périmètre** : 10, 20, 30, 40 ou 50 km, une autre valeur, ou **aucun périmètre**. Le filtre est calculé par le code, jamais par l'agent.
+3. L'**agent interne** retrouve et classe les profils qui conviennent : même métier, ou compétences qui permettent de tenir le poste. Chaque critère est noté *oui / non / à confirmer*, avec la ligne du CV qui le prouve.
+4. Le recruteur **garde ou retire** chaque profil (avec un motif) ; CVlink **apprend** de ces choix, société par société.
+5. Il copie le **bloc de mailing** dans sa messagerie. Chaque prénom ouvre une **fiche CV résumée** : ce que la personne a fait, pas qui elle est ni où elle a travaillé.
 
 ### Règles d'affichage (non négociables)
 
@@ -36,61 +38,80 @@ Présenter des candidats prend du temps et se fait mal :
 - Aucune information sans rapport avec le poste (âge, situation familiale, santé, origine…).
 - **Un humain relit toujours** avant l'envoi.
 
+## L'agent : interne, sans API, sans modèle de langage
+
+*Décision du 21 novembre 2026.* CVlink n'envoie aucun CV à un service extérieur et n'utilise pas de modèle de langage (LLM). L'agent repose sur la partie **recherche** du RAG :
+
+- **lecture des CV** par le code (PDF, HTML, texte, JSON Resume) et repérage des métiers, habilitations (CACES, permis…) et années d'expérience avec des règles et le **référentiel ROME** de France Travail ;
+- **recherche** par mots exacts, synonymes du **glossaire** de la société et tolérance aux fautes ;
+- **vérification des critères par le code**, avec la preuve tirée du CV ;
+- **explications** sous forme de phrases types (« Cariste depuis 5 ans · CACES 3 trouvé dans le CV ») ;
+- **apprentissage** : les choix Garder / Retirer entraînent un petit modèle de tri propre à chaque société, et chaque équivalence validée par un humain enrichit le glossaire.
+
+Question encore ouverte : ajouter ou non un **petit modèle local de similarité** (sans API, il ne rédige rien) pour rapprocher les métiers voisins que le glossaire ne connaît pas encore. Voir le [carnet de bord](CARNET_DE_BORD.md).
+
+> Le **prototype** (`app/`) utilise encore l'IA intégrée aux pages publiées dans Claude, uniquement pour la démonstration. Il sera refait pour fonctionner entièrement par règles.
+
 ## État du projet
 
-**Prototype de démonstration** avec 6 CV **fictifs**. Aucune donnée réelle, aucune connexion à un logiciel de gestion.
+**Prototype de démonstration** avec 6 CV **fictifs** et **socle serveur** en TypeScript. Aucune donnée réelle, aucune connexion à un logiciel de gestion.
 
 | Fonction | État |
 |---|---|
 | Liste de candidats, recherche, filtre par poste | Prototype |
 | Bloc de mailing copiable dans une messagerie (tableau HTML) | Prototype |
 | Fiche CV résumée au clic sur un prénom | Prototype |
-| Assistant : préparer la fiche d'un candidat depuis un CV brut | Prototype (via l'IA de Claude) |
-| Assistant : répondre à une demande, périmètre au choix (10 à 50 km, autre valeur ou aucun), carte, élargissement proposé | Prototype (via l'IA de Claude) |
+| Réponse à une demande : périmètre au choix (10 à 50 km, autre valeur ou aucun), carte, élargissement proposé | Prototype |
 | Apprentissage par société : Garder / Retirer avec motif, critères prouvés, glossaire validé, journal | Prototype (mémorisé dans le navigateur) |
-| Socle serveur : nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, périmètre, schéma de base | Fait — voir [`server/`](server/README.md) |
-| Lecture de tous les formats de CV : PDF, scans (OCR), Word, HTML, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) (le prototype lit du texte collé) |
+| Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, périmètre, schéma de base | Fait — [`server/`](server/README.md), 107 tests |
+| Agent interne sans LLM (règles, glossaire, ROME, tri appris) | À faire |
+| Lecture des scans (OCR), Word, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
-| Géocodage des adresses (Base Adresse Nationale) | À faire |
-| Recherche hybride + reranker + tri appris, modèle de langage interchangeable | À faire — voir [architecture](docs/ARCHITECTURE.md) |
+| Géocodage des adresses (Base Adresse Nationale), vraie carte | À faire |
 | Comptes, organisations, liens de fiches privés | À faire |
 | Validation RGPD | À faire avant toute donnée réelle |
 
-Détail dans la [feuille de route](docs/FEUILLE_DE_ROUTE.md).
+Détail dans la [feuille de route](docs/FEUILLE_DE_ROUTE.md) et l'historique dans le [carnet de bord](CARNET_DE_BORD.md).
 
-## Essayer le prototype
+## Essayer
 
-Ouvrir [`app/index.html`](app/index.html) dans un navigateur : la liste, la recherche, le bloc de mailing, la copie et la fiche CV fonctionnent hors ligne (seules les polices Google nécessitent Internet).
-
-> **L'assistant IA** du prototype utilise la capacité d'IA intégrée aux pages publiées dans Claude (`claude.use("sample")`). Hors de Claude, l'assistant signale qu'il n'est pas disponible. La version réelle appellera un serveur (voir [architecture](docs/ARCHITECTURE.md)).
-
-Un serveur statique local convient aussi :
+**Prototype** : ouvrir [`app/index.html`](app/index.html) dans un navigateur. La liste, la recherche, le bloc de mailing, la copie, la fiche CV, le périmètre et la carte fonctionnent hors ligne (seules les polices Google nécessitent Internet). Hors de Claude, les boutons de l'assistant signalent qu'il n'est pas disponible.
 
 ```bash
 cd app && python3 -m http.server 8080
 # puis http://localhost:8080
 ```
 
+**Serveur** (tests du socle) :
+
+```bash
+cd server
+npm install
+npm test
+```
+
 ## Structure du dépôt
 
 ```
-CVLink/
+cvlink/
 ├── app/                      Prototype (page HTML autonome)
 │   ├── index.html
 │   └── cv/                   6 CV fictifs en PDF (noms de fichiers opaques)
+├── server/                   Socle TypeScript : nettoyage, lecture des CV, périmètre, schéma SQL, tests
 ├── assets/                   Logo, icône, jetons de design (tokens.css)
 ├── docs/
 │   ├── CHARTE_GRAPHIQUE.md   Identité visuelle
 │   ├── ARCHITECTURE.md       Cible technique et flux de données
-│   ├── AGENT_IA.md           Rôle, règles et prompts de l'assistant
+│   ├── AGENT_IA.md           Rôle et règles de l'agent
 │   ├── RGPD.md               Données personnelles, risques, mesures
 │   ├── APPRENTISSAGE.md      Comment CVlink s'améliore, société par société
-│   ├── FORMATS_CV.md         Lire tous les formats de CV (PDF, scans, HTML, ATS…)
+│   ├── FORMATS_CV.md         Lire tous les formats de CV
 │   ├── INTEGRATIONS.md       Brancher CVlink aux logiciels de candidatures
 │   └── FEUILLE_DE_ROUTE.md   Étapes
-├── skills/
-│   └── preparation-cv-mailing/SKILL.md   Règles de l'assistant, réutilisables
+├── skills/                   Règles réutilisables de préparation des fiches
 ├── .github/                  Modèles d'issue et de pull request
+├── README.md  README.en.md   Présentation (français, anglais)
+├── CARNET_DE_BORD.md  LOGBOOK.md   Historique et décisions (français, anglais)
 └── CHANGELOG.md  CONTRIBUTING.md  SECURITY.md  LICENSE
 ```
 
@@ -100,19 +121,19 @@ CVLink/
 Source des CV (logiciel de candidatures, dossier, import de fichiers)
    │  import planifié ou connecteur
    ▼
-Base CVlink (texte des CV + coordonnées géocodées, hébergée en UE)
+Lecture + nettoyage (code) → profil canonique, coordonnées géocodées, base hébergée en UE
    │
-   ├─ périmètre au choix (rayon ou aucun), disponibilité, organisation   ← code, pas IA
+   ├─ périmètre au choix (rayon ou aucun), disponibilité, organisation   ← code
    ▼
-Recherche hybride (mots + sens + glossaire) → reranker → tri appris de la société
+Agent interne : recherche (mots + glossaire + ROME) → vérification des critères → tri appris de la société
+   │  5 profils au plus, avec preuves et raisons
    ▼
-Assistant IA (modèle interchangeable, appelé depuis le serveur)
-   │  reçoit des fiches nettoyées, vérifie les critères, renvoie 5 profils au plus + raisons
-   ▼
-Recruteur : relit, ajuste, copie le bloc  →  envoi depuis sa messagerie
+Recruteur : garde / retire, copie le bloc  →  envoi depuis sa messagerie
+   │
+   └─ chaque décision nourrit le glossaire et le tri appris
 ```
 
-Principe : **le code fait les contrôles stricts** (distance, anonymisation, droits d'accès) ; **l'IA classe et rédige** à partir de fiches déjà nettoyées.
+Principe : **le code fait les contrôles stricts** (périmètre, anonymisation, droits d'accès) ; **l'agent cherche et classe** à partir de fiches déjà nettoyées ; **le recruteur décide**. Détail dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Données et confidentialité
 

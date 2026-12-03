@@ -1,0 +1,154 @@
+<p align="center">
+  <img src="assets/logo.png" alt="CVlink" width="420">
+</p>
+
+<p align="center"><strong>The right profile, in the right place.</strong><br>
+Software that turns a CV database into ready-to-send candidate shortlists, prepared by an in-house agent and approved by a recruiter.</p>
+
+<p align="center"><a href="README.md">Français</a> · <strong>English</strong> · <a href="LOGBOOK.md">Logbook</a></p>
+
+---
+
+> The product and its interface are in French; the detailed documentation in [`docs/`](docs/) is in French too.
+
+## Who it is for
+
+**HR companies**, **recruitment firms**, **staffing agencies** and in-house **HR teams** that regularly present candidates to clients or hiring managers.
+
+## The problem
+
+Presenting candidates takes time and is done poorly:
+
+- CVs sit in a piece of software or on a drive, and introduction emails are written by hand;
+- links to CVs only work on the sender's own computer;
+- every CV holds details that must not reach the client (surname, address, phone number, former employers);
+- finding the right profiles **for the job and near the job site** among hundreds of CVs is manual work.
+
+## The solution
+
+1. The recruiter enters the **client's request**: job, job site, start date.
+2. They pick a **search radius**: 10, 20, 30, 40 or 50 km, any other value, or **no radius at all**. The filter is computed by code, never by the agent.
+3. The **in-house agent** finds and ranks suitable profiles: same job, or skills that make the candidate able to do it. Each requirement is marked *yes / no / to be confirmed*, with the line from the CV that proves it.
+4. The recruiter **keeps or removes** each profile (with a reason); CVlink **learns** from these choices, company by company.
+5. They paste the **mailing block** into their email client. Each first name opens a **summarised CV card**: what the person has done, not who they are or where they worked.
+
+### Display rules (non-negotiable)
+
+- **First name only**: never a surname.
+- **No phone number, address, email or date of birth.**
+- **No employer names**: job titles, assignments and certifications are kept, company names are not.
+- Nothing unrelated to the job (age, family status, health, origin…).
+- **A human always reviews** before sending.
+
+## The agent: in-house, no API, no language model
+
+*Decision of 21 November 2026.* CVlink sends no CV to any outside service and uses no large language model (LLM). The agent relies on the **retrieval** half of RAG:
+
+- **CV reading** by code (PDF, HTML, text, JSON Resume), detecting jobs, certifications (French forklift licences "CACES", driving licences…) and years of experience with rules and the French **ROME** job taxonomy (France Travail);
+- **search** by exact terms, the company's **glossary** of synonyms, and typo tolerance;
+- **requirement checks by code**, with the proof taken from the CV;
+- **explanations** built from sentence templates ("Forklift driver for 5 years · CACES 3 found in CV");
+- **learning**: Keep / Remove decisions train a small ranking model for each company, and every equivalence approved by a human enriches the glossary.
+
+Still open: whether to add a **small local similarity model** (no API, it writes nothing) to match related jobs the glossary does not know yet. See the [logbook](LOGBOOK.md).
+
+> The **prototype** (`app/`) still uses the AI built into pages published in Claude, for demonstration only. It will be rebuilt to work entirely on rules.
+
+## Project status
+
+**Demo prototype** with 6 **fictional** CVs and a TypeScript **server foundation**. No real data, no connection to any applicant tracking software.
+
+| Feature | Status |
+|---|---|
+| Candidate list, search, filter by job | Prototype |
+| Mailing block that pastes into an email client (HTML table) | Prototype |
+| Summarised CV card when clicking a first name | Prototype |
+| Answering a request: chosen radius (10–50 km, other value or none), map, suggestion to widen | Prototype |
+| Per-company learning: Keep / Remove with reason, proven requirements, approved glossary, log | Prototype (stored in the browser) |
+| CV cleaning, reading PDF / HTML / text / JSON Resume, radius filter, database schema | Done — [`server/`](server/README.md), 107 tests |
+| In-house agent without LLM (rules, glossary, ROME, learned ranking) | To do |
+| Reading scans (OCR), Word, interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |
+| Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |
+| Address geocoding (French national address base), real map | To do |
+| Accounts, organisations, private CV links | To do |
+| GDPR review | To do before any real data |
+
+Details in the [roadmap](docs/FEUILLE_DE_ROUTE.md) and history in the [logbook](LOGBOOK.md).
+
+## Try it
+
+**Prototype**: open [`app/index.html`](app/index.html) in a browser. The list, search, mailing block, copy, CV card, radius and map work offline (only Google Fonts need the internet). Outside Claude, the assistant buttons say it is unavailable.
+
+```bash
+cd app && python3 -m http.server 8080
+# then http://localhost:8080
+```
+
+**Server** (foundation tests):
+
+```bash
+cd server
+npm install
+npm test
+```
+
+## Repository layout
+
+```
+cvlink/
+├── app/                      Prototype (single HTML page)
+│   ├── index.html
+│   └── cv/                   6 fictional CVs as PDF (opaque file names)
+├── server/                   TypeScript foundation: cleaning, CV reading, radius, SQL schema, tests
+├── assets/                   Logo, icon, design tokens (tokens.css)
+├── docs/                     Detailed documentation (French)
+│   ├── CHARTE_GRAPHIQUE.md   Visual identity
+│   ├── ARCHITECTURE.md       Target architecture and data flow
+│   ├── AGENT_IA.md           Agent role and rules
+│   ├── RGPD.md               Personal data (GDPR), risks, measures
+│   ├── APPRENTISSAGE.md      How CVlink improves, company by company
+│   ├── FORMATS_CV.md         Reading every CV format
+│   ├── INTEGRATIONS.md       Connecting CVlink to applicant tracking software
+│   └── FEUILLE_DE_ROUTE.md   Roadmap
+├── skills/                   Reusable rules for preparing CV cards
+├── .github/                  Issue and pull request templates
+├── README.md  README.en.md   Overview (French, English)
+├── CARNET_DE_BORD.md  LOGBOOK.md   History and decisions (French, English)
+└── CHANGELOG.md  CONTRIBUTING.md  SECURITY.md  LICENSE
+```
+
+## Target architecture (summary)
+
+```
+CV source (applicant tracking software, folder, file import)
+   │  scheduled import or connector
+   ▼
+Reading + cleaning (code) → canonical profile, geocoded location, EU-hosted database
+   │
+   ├─ chosen radius (or none), availability, organisation   ← code
+   ▼
+In-house agent: search (terms + glossary + ROME) → requirement checks → company's learned ranking
+   │  at most 5 profiles, with proofs and reasons
+   ▼
+Recruiter: keeps / removes, copies the block  →  sends from their own email
+   │
+   └─ every decision feeds the glossary and the learned ranking
+```
+
+Principle: **code enforces the strict rules** (radius, anonymisation, access rights); **the agent searches and ranks** cleaned profiles; **the recruiter decides**. Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (French).
+
+## Data and privacy
+
+Real CVs are personal data. **No real CV may ever enter this repository** (see `.gitignore`). Read [`docs/RGPD.md`](docs/RGPD.md) before connecting any data.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). To report a security or data issue: [`SECURITY.md`](SECURITY.md).
+
+## Licence
+
+Proprietary project, all rights reserved — see [`LICENSE`](LICENSE).
+
+## Author
+
+Christophe Datcharry · [@untxia](https://github.com/untxia)
