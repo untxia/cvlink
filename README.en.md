@@ -5,6 +5,8 @@
 <p align="center"><strong>The right profile, in the right place.</strong><br>
 Software that turns a CV database into ready-to-send candidate shortlists, prepared by an in-house agent that keeps learning, and approved by a recruiter.</p>
 
+<p align="center"><a href="https://untxia.github.io/cvlink/"><strong>▶ Try CVlink online</strong></a></p>
+
 <p align="center"><a href="README.md">Français</a> · <strong>English</strong> · <a href="LOGBOOK.md">Logbook</a></p>
 
 ---
@@ -77,7 +79,9 @@ Details in the [roadmap](docs/FEUILLE_DE_ROUTE.md) and history in the [logbook](
 
 ## Try it
 
-**Prototype**: open [`app/index.html`](app/index.html) in a browser. The list, search, mailing block, copy, CV card, radius and map work offline (only Google Fonts need the internet). Outside Claude, the assistant buttons say it is unavailable.
+**Online**: [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (fictional CVs only). The assistant buttons do not work there: they need Claude's AI until the in-house agent is built.
+
+**On your computer**: open [`app/index.html`](app/index.html) in a browser. The list, search, mailing block, copy, CV card, radius and map work offline (only Google Fonts need the internet). Outside Claude, the assistant buttons say it is unavailable.
 
 ```bash
 cd app && python3 -m http.server 8080

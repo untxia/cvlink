@@ -5,6 +5,8 @@
 <p align="center"><strong>Le bon profil, au bon endroit.</strong><br>
 Le logiciel qui transforme une base de CV en propositions de candidats prêtes à envoyer, préparées par un agent interne qui apprend en continu et validées par un recruteur.</p>
 
+<p align="center"><a href="https://untxia.github.io/cvlink/"><strong>▶ Essayer CVlink en ligne</strong></a></p>
+
 <p align="center"><strong>Français</strong> · <a href="README.en.md">English</a> · <a href="CARNET_DE_BORD.md">Carnet de bord</a></p>
 
 ---
@@ -75,7 +77,9 @@ Détail dans la [feuille de route](docs/FEUILLE_DE_ROUTE.md) et l'historique dan
 
 ## Essayer
 
-**Prototype** : ouvrir [`app/index.html`](app/index.html) dans un navigateur. La liste, la recherche, le bloc de mailing, la copie, la fiche CV, le périmètre et la carte fonctionnent hors ligne (seules les polices Google nécessitent Internet). Hors de Claude, les boutons de l'assistant signalent qu'il n'est pas disponible.
+**En ligne** : [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (CV fictifs uniquement). Les boutons de l'assistant n'y fonctionnent pas : ils ont besoin de l'IA de Claude, en attendant l'agent interne.
+
+**Sur son ordinateur** : ouvrir [`app/index.html`](app/index.html) dans un navigateur. La liste, la recherche, le bloc de mailing, la copie, la fiche CV, le périmètre et la carte fonctionnent hors ligne (seules les polices Google nécessitent Internet). Hors de Claude, les boutons de l'assistant signalent qu'il n'est pas disponible.
 
 ```bash
 cd app && python3 -m http.server 8080
