@@ -79,6 +79,12 @@ describe("lecture d'un CV par règles", () => {
     const k = candidats.find((c) => c.id === "karim")!.profil;
     expect(k.disponibilite).toMatchObject({ type: "date", date: "2027-01-05" });
   });
+  it("ne gonfle pas l'expérience quand le CV ne donne que des années", () => {
+    const t = candidats.find((c) => c.id === "thomas")!.profil; // 2017–2020 puis 2020–2026
+    expect(t.annees_total).toBeGreaterThanOrEqual(9);
+    expect(t.annees_total).toBeLessThan(9.2);
+    expect(t.metiers[0]!.preuve).toBe("2020 – 2026 : Soudeur");
+  });
   it("n'invente rien sur un CV pauvre : il part en vérification humaine", () => {
     const f = candidats.find((c) => c.id === "flou")!.profil;
     expect(f.metiers).toEqual([]);
@@ -143,6 +149,14 @@ describe("jeu d'essai : propositions de l'agent", () => {
   it("répond zéro profil plutôt que d'inventer", () => {
     const res = rechercher(lireDemande("Pilote de ligne aérienne Airbus A320", opts), candidats, opts);
     expect(res.propositions.filter((p) => p.adequation === "Forte")).toEqual([]);
+  });
+
+  it("une équivalence validée entre deux métiers connus compte vraiment, et reste visible", () => {
+    const g = [{ a: "cariste", b: "préparateur de commandes" }];
+    const p = rechercher(lireDemande("Cariste", opts), candidats, { ...opts, glossaire: g }).propositions.find((x) => x.id === "ines")!;
+    expect(p.criteres[0]).toMatchObject({ statut: "oui" });
+    expect(p.criteres[0]!.preuve).toMatch(/^équivalence validée/);
+    expect(p.raison).toMatch(/Préparateur de commandes/);
   });
 
   it("le glossaire validé élargit la recherche", () => {

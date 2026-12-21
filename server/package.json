@@ -2,7 +2,7 @@
   "name": "cvlink-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Serveur CVlink : nettoyage des CV, filtre de distance, recherche (RAG) et assistant IA.",
+  "description": "Serveur CVlink : lecture et nettoyage des CV, filtre de zone, agent interne.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "agent": "node scripts/integrer-agent.mjs"
   },
   "dependencies": {
     "node-html-parser": "^9.0.5",

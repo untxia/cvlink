@@ -101,7 +101,7 @@ function formatDate(iso: string): string {
 function ans(n: number): string {
   if (n <= 0) return "durée non précisée";
   if (n < 1) return `${Math.max(1, Math.round(n * 12))} mois`;
-  const r = Math.round(n);
+  const r = Math.floor(n + 0.05); // arrondi vers le bas : ne pas gonfler l'expérience
   return `${r} an${r > 1 ? "s" : ""}`;
 }
 
@@ -140,6 +140,14 @@ export function rechercher(
   }
   const idfTotal = [...idf.values()].reduce((a, b) => a + b, 0) || 1;
 
+  // Métiers déclarés équivalents par la société (deux métiers connus, validés par un humain)
+  const valides = new Set<string>();
+  for (const { a, b } of glossaire) {
+    const ma = metiersDansTexte(a)[0]?.id;
+    const mb = metiersDansTexte(b)[0]?.id;
+    if (ma && mb && ma !== mb) { valides.add(`${ma}|${mb}`); valides.add(`${mb}|${ma}`); }
+  }
+
   const propositions: Proposition[] = [];
   const equivalences = new Map<string, Equivalence>();
   let ecartes = 0;
@@ -157,7 +165,7 @@ export function rechercher(
     let metierDemande: string | null = demande.metiers[0] ?? null;
     for (const dm of demande.metiers) {
       for (const cm of p.metiers) {
-        const l = lienMetiers(dm, cm.id);
+        const l = valides.has(`${dm}|${cm.id}`) ? "identique" : lienMetiers(dm, cm.id);
         if (l === "identique" && (lien !== "identique" || (metierCand && cm.annees > metierCand.annees))) { lien = "identique"; metierCand = cm; metierDemande = dm; }
         else if (l === "voisin" && lien === "texte") { lien = "voisin"; metierCand = cm; metierDemande = dm; }
       }
@@ -169,7 +177,7 @@ export function rechercher(
     const criteres: Critere[] = [];
     const libDemande = metierDemande ? metierParId(metierDemande)?.libelle ?? metierDemande : "";
     if (demande.metiers.length) {
-      if (lien === "identique" && metierCand) criteres.push({ critere: libDemande, statut: "oui", preuve: `${ans(metierCand.annees)} · ${metierCand.preuve}` });
+      if (lien === "identique" && metierCand) criteres.push({ critere: libDemande, statut: "oui", preuve: `${metierCand.id === metierDemande ? "" : "équivalence validée : "}${ans(metierCand.annees)} · ${metierCand.preuve}` });
       else if (lien === "voisin" && metierCand) criteres.push({ critere: libDemande, statut: "a_confirmer", preuve: `métier proche : ${metierCand.libelle} (${ans(metierCand.annees)})` });
       else criteres.push({ critere: libDemande, statut: "a_confirmer", preuve: "mots de la demande trouvés dans le CV, métier à confirmer" });
     }
@@ -226,7 +234,7 @@ export function rechercher(
     else if (lien === "voisin" && metierCand) morceaux.push(`Compétences proches : ${metierCand.libelle.toLowerCase()} (${ans(metierCand.annees)})`);
     else morceaux.push("Parcours qui reprend les mots de la demande");
     const habTrouvees = criteres.filter((c) => c.statut === "oui" && (c.critere.startsWith("CACES") || c.critere.startsWith("Permis") || c.critere.startsWith("Habilitation") || c.critere.startsWith("SST")));
-    if (habTrouvees.length) morceaux.push(`${habTrouvees.map((c) => c.critere.replace(/ \(.*\)$/, "")).join(", ")} trouvé${habTrouvees.length > 1 ? "s" : ""} dans le CV`);
+    if (habTrouvees.length) morceaux.push(`${habTrouvees.map((c) => c.critere.replace(/ \(.*\)$/, "")).join(", ")} au CV`);
     if (dc.type === "immediate") morceaux.push("disponible immédiatement");
     else if (dc.type === "date" && dc.date) morceaux.push(`disponible le ${formatDate(dc.date)}`);
 

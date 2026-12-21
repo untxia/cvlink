@@ -87,7 +87,7 @@ function lireDate(nomMois: string | undefined, numMois: string | undefined, anne
   return { annee: parseInt(annee, 10), mois: m };
 }
 
-export interface Periode { debut: AnneeMois; fin: AnneeMois; enCours: boolean; index: number; longueur: number }
+export interface Periode { debut: AnneeMois; fin: AnneeMois; enCours: boolean; index: number; longueur: number; texteDebut: string; texteFin: string }
 
 /** Normalise caractère par caractère SANS changer la longueur : les positions restent celles de l'original. */
 function normPositions(s: string): string {
@@ -104,7 +104,13 @@ function normPositions(s: string): string {
 export function lirePeriode(ligne: string, aujourdHui: Date = new Date()): Periode | null {
   const m = RE_PERIODE.exec(normPositions(ligne));
   if (!m) return null;
-  const pos = { index: m.index, longueur: m[0].length };
+  const lib = (mois: string | undefined, num: string | undefined, an: string | undefined, x: AnneeMois | null) =>
+    (mois || num) && x ? `${String(x.mois).padStart(2, "0")}/${x.annee}` : an ?? "";
+  const pos = {
+    index: m.index, longueur: m[0].length,
+    texteDebut: m[3] ? lib(m[1], m[2], m[3], lireDate(m[1], m[2], m[3], true)) : lib(m[4], m[5], m[6], lireDate(m[4], m[5], m[6], true)),
+    texteFin: m[9] ? lib(m[7], m[8], m[9], lireDate(m[7], m[8], m[9], false)) : "aujourd'hui",
+  };
   const now: AnneeMois = { annee: aujourdHui.getFullYear(), mois: aujourdHui.getMonth() + 1 };
   if (m[3]) return { debut: lireDate(m[1], m[2], m[3], true)!, fin: now, enCours: true, ...pos };
   const d = lireDate(m[4], m[5], m[6], true);
@@ -112,7 +118,9 @@ export function lirePeriode(ligne: string, aujourdHui: Date = new Date()): Perio
   if (m[10]) return { debut: d, fin: now, enCours: true, ...pos };
   let f = lireDate(m[7], m[8], m[9], false);
   if (!f) return null;
-  // « 2023 – 2026 » quand 2026 est l'année en cours : on s'arrête au mois actuel.
+  // Année seule en fin de période : « 2017 – 2020 » compte 3 ans, pas 4 (ne jamais gonfler l'expérience).
+  if (!m[7] && !m[8] && f.annee > d.annee) f = { annee: f.annee, mois: 1 };
+  // « 2026 – 2026 » quand 2026 est l'année en cours : on s'arrête au mois actuel.
   if (f.annee === now.annee && !m[7] && !m[8] && f.mois > now.mois) f = { annee: f.annee, mois: now.mois };
   if (f.annee * 12 + f.mois < d.annee * 12 + d.mois) return null;
   return { debut: d, fin: f, enCours: false, ...pos };
@@ -231,8 +239,7 @@ export function lireCv(
         if (suivante && !lirePeriode(suivante, aujourdHui) && !titreSection(suivante)) { intitule = suivante; i = j; }
       }
       courante = {
-        debut: `${String(p.debut.mois).padStart(2, "0")}/${p.debut.annee}`,
-        fin: p.enCours ? "aujourd'hui" : `${String(p.fin.mois).padStart(2, "0")}/${p.fin.annee}`,
+        debut: p.texteDebut, fin: p.texteFin,
         mois: dureeMois(p), intitule: intitule.slice(0, 120), missions: "", metier: null,
       };
       periodes.push(p);
