@@ -33,7 +33,7 @@ export const METIERS: readonly Metier[] = [
   { id: "agent-production", libelle: "Agent de production", famille: "industrie", voisins: ["operateur-ligne", "agent-conditionnement", "operateur-agroalimentaire", "manutentionnaire"],
     termes: ["agent de production", "agente de production", "operateur de production", "operatrice de production", "ouvrier de production", "ouvriere de production", "ouvrier d'usine", "ouvriere d'usine", "employe de production", "agent de fabrication"] },
   { id: "operateur-ligne", libelle: "Conducteur de ligne", famille: "industrie", voisins: ["agent-production", "regleur", "agent-conditionnement"],
-    termes: ["conducteur de ligne", "conductrice de ligne", "operateur de ligne", "operatrice de ligne", "pilote de ligne", "conducteur de machine", "conductrice de machine", "operateur machine", "operatrice machine", "conducteur d'installation"] },
+    termes: ["conducteur de ligne", "conductrice de ligne", "operateur de ligne", "operatrice de ligne", "pilote de ligne de production", "pilote de ligne de conditionnement", "conducteur de machine", "conductrice de machine", "operateur machine", "operatrice machine", "conducteur d'installation"] },
   { id: "regleur", libelle: "Régleur", famille: "industrie", voisins: ["operateur-ligne", "technicien-maintenance"],
     termes: ["regleur", "regleuse", "regleur sur machine", "operateur cn", "usineur", "tourneur", "fraiseur"] },
   { id: "agent-conditionnement", libelle: "Agent de conditionnement", famille: "industrie", voisins: ["agent-production", "operateur-agroalimentaire", "preparateur-commandes"],
@@ -219,7 +219,7 @@ export function habilitationsDansTexte(texte: string): Habilitation[] {
       } else if (reco === "490") {
         add("caces-r490", "CACES R490 (grue auxiliaire)", ligneBrute);
       } else {
-        for (const c of corps.match(/\b([1-7][ab]?)\b/g) ?? []) if (CAT_R489.includes(c)) add(`caces-r489-${c}`, `CACES ${c.toUpperCase()} (chariots)`, ligneBrute);
+        for (const c of corps.replace(/\b\d+\s*(?:ans?|annees?|mois|semaines?|jours?|postes?|personnes?|h|x)\b.*/, " ").match(/\b([1-7][ab]?)\b/g) ?? []) if (CAT_R489.includes(c)) add(`caces-r489-${c}`, `CACES ${c.toUpperCase()} (chariots)`, ligneBrute);
       }
     }
     if (/\bsst\b|sauveteur secouriste/.test(l)) add("sst", "SST (sauveteur secouriste du travail)", ligneBrute);

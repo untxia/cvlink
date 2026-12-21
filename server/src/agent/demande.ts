@@ -49,7 +49,7 @@ export function lireDemande(
   let debut: Demande["debut"] = { type: "inconnu" };
   if (RE_DEBUT_IMMEDIAT.test(n)) debut = { type: "immediate" };
   else {
-    const d = lireDisponibilite(t.replace(/(debut|démarrage|demarrage|à partir|a partir|pour le|des le|dès le)/gi, "disponible $1"), aujourdHui);
+    const d = lireDisponibilite(n.replace(/(debut|demarrage|a partir|pour le|des le)/g, "disponible $1"), aujourdHui);
     if (d.type === "date" && d.date) debut = { type: "date", date: d.date };
     else if (d.type === "immediate") debut = { type: "immediate" };
     else if (/\blundi\b|\bmardi\b|\bmercredi\b|\bjeudi\b|\bvendredi\b|semaine prochaine/.test(n)) debut = { type: "immediate" };
