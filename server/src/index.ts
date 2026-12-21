@@ -7,3 +7,4 @@ export * from "./cv/confiance.js";
 export * from "./cv/extract.js";
 export * from "./cv/profil.js";
 export * from "./cv/jsonResume.js";
+export * from "./agent/index.js";
