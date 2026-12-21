@@ -201,7 +201,7 @@ export function habilitationsDansTexte(texte: string): Habilitation[] {
   };
   for (const ligneBrute of String(texte ?? "").split(/\r?\n/)) {
     const l = norm(ligneBrute);
-    if (!l) continue;
+    if (!l || /perime|expire|a renouveler|a repasser|non valide|en cours d'obtention/.test(l)) continue; // pas valable aujourd'hui
     const reCaces = /caces/g;
     let m: RegExpExecArray | null;
     while ((m = reCaces.exec(l))) {

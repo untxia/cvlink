@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Agent interne par règles
+
+- `server/src/agent/` : 55 métiers et leurs voisins, CACES, habilitations, permis ; lecture des CV et des demandes ; fiche anonyme ; propositions avec critères prouvés ; tri appris (réentraîné à partir de 30 décisions, adopté seulement s'il fait au moins aussi bien).
+- Page : l'agent remplace l'IA de Claude ; fonctionne en ligne et hors ligne.
+- Tests : jeu d'essai de 14 demandes, 1000 CV français fictifs générés avec pièges de confidentialité ; 171 tests.
+- Corrigé grâce aux tests : nom de famille pris pour le prénom (« MARTIN Sophie »), employeurs et personnes laissés dans les missions, CACES périmé compté, expérience gonflée d'un an.
+- Tests automatiques sur GitHub ; `CLAUDE.md` ; `docs/BIBLIOTHEQUES_CV.md`.
+
 ## [Non publié] — Recherche par département ou région
 
 - Prototype : zone de recherche « Département ou région… » (un ou plusieurs départements, régions entières), saisie par numéro ou par nom, suggestion d'ajouter le département voisin le plus fourni.

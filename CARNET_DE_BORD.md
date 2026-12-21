@@ -8,6 +8,20 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 — L'agent interne fonctionne
+
+**Décisions**
+- CVlink devient un **logiciel SaaS** loué par abonnement. Hébergement retenu par défaut : Supabase (UE) et Vercel ; paiement (Stripe) en dernier.
+
+**Fait**
+- **Agent interne par règles**, sans API ni IA extérieure : il lit un CV, prépare la fiche anonyme, propose des profils avec preuves et apprend des Garder / Retirer. Il marche sur le site en ligne.
+- **1000 CV français fictifs** générés à chaque test, et relevé des [bibliothèques de CV](docs/BIBLIOTHEQUES_CV.md) existantes. **171 tests**.
+- Contrôle par les agents **Ikerle** (sécurité) et **Sendo** (solidité du code) ; tests automatiques ajoutés.
+
+**À savoir** : ces résultats portent sur des CV inventés. Il faut de vrais CV, avec accord, pour connaître la vraie qualité.
+
+---
+
 ## 3 décembre 2026 (soir) — Recherche par département ou région
 
 **Décision** : en plus du rayon, le recruteur peut chercher **par département** (un ou plusieurs) ou **par région entière**.

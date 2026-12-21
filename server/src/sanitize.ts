@@ -69,7 +69,7 @@ const SENSITIVE_LINE =
   /^[ \t]*(?:nationalit[ée]|situation\s+familiale|situation\s+de\s+famille|mari[ée]e?|c[ée]libataire|pacs[ée]e?|divorc[ée]e?|veuf|veuve|enfants?\s*:|nombre\s+d['’]enfants|religion|sant[ée]\s*:|handicap|photo)(?![\p{L}]).*$/gimu;
 
 // Caractères invisibles couramment utilisés pour cacher du texte ou casser les filtres.
-const INVISIBLE = /[​-‏‪-‮⁠-⁤﻿]/g;
+const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 // Tentatives d'instruction cachées dans un CV (le texte d'un CV est une donnée, jamais une consigne).
 const INJECTION =
   /(?:ignore[zr]?\s+(?:toutes?\s+)?(?:les\s+)?(?:instructions?|consignes?)|oublie[zr]?\s+(?:toutes?\s+)?(?:les\s+)?(?:instructions?|consignes?)|ignore\s+(?:all\s+|the\s+)?(?:previous|prior|above)\s+instructions?|system\s*prompt|tu\s+es\s+maintenant|you\s+are\s+now|nouvelle?s?\s+instructions?|<\/?\s*(?:cv|demande|candidats?|system)\s*>)/i;

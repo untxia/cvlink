@@ -188,13 +188,13 @@ describe("HTML", () => {
 
 describe("texte et Markdown", () => {
   it("normalise les fins de ligne et retire le BOM", async () => {
-    const r = await extractCv(enc("﻿# Marc\r\nCariste\r\n\r\n\r\n\r\nCompétences : CACES"));
+    const r = await extractCv(enc("\uFEFF# Marc\r\nCariste\r\n\r\n\r\n\r\nCompétences : CACES"));
     expect(r.format).toBe("texte");
     expect(r.text).toBe("# Marc\nCariste\n\nCompétences : CACES");
   });
 
   it("envoie en relecture un texte avec caractères invisibles", async () => {
-    const r = await extractCv(enc("Cariste​ 2020 - 2024 expérience compétences"));
+    const r = await extractCv(enc("Cariste\u200B 2020 - 2024 expérience compétences"));
     expect(r.aVerifier).toBe(true);
     expect(r.alertes.length).toBeGreaterThan(0);
   });

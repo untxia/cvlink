@@ -17,7 +17,7 @@ Ce dossier ne remplace pas le prototype (`app/`) : il contient les briques qui d
 | `src/cv/profil.ts` | Profil canonique (schéma Zod commun à tous les formats). |
 | `src/cv/jsonResume.ts` | Import **JSON Resume** sans IA, champs absents laissés vides (jamais inventés). |
 | `db/schema.sql` | PostgreSQL + pgvector, cloisonnement par organisation (RLS), journal, liens privés. |
-| `tests/` | 118 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
+| `tests/` | 171 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
 
 ## Lancer
 

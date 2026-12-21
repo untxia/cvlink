@@ -44,4 +44,21 @@ describe("préparation de la fiche par règles", () => {
   it("refuse un texte sans prénom ni métier au lieu d'inventer", () => {
     expect(preparerFiche("je cherche du travail, je suis motivé et ponctuel").ok).toBe(false);
   });
+  const dure = (t: string) => { const r = preparerFiche(t, { aujourdHui: AUJOURDHUI }); return r.ok ? r.fiche : null; };
+  it("« MARTIN Sophie » : montre Sophie, jamais le nom de famille", () => {
+    const f = dure("MARTIN Sophie\n25 ans\nSoudeuse\nExpériences\n2019 - 2023 Soudeuse");
+    expect(f?.prenom).toBe("Sophie");
+    expect(JSON.stringify(f)).not.toMatch(/martin/i);
+  });
+  it("signale un ordre prénom/nom impossible à deviner", () => {
+    expect(dure("MARTIN SOPHIE\nSoudeuse\nExpériences\n2019 - 2023 Soudeuse")?.alerte).toMatch(/prénom/);
+  });
+  it("retire employeurs et personnes glissés dans les missions, même sans majuscule", () => {
+    const f = dure("Jean de la Fontaine\nMES EXPERIENCES\n2020 - 2024 Cariste a la clinique belharra\nTravail chez Michelin avec M. Etcheberry, livraison pour Danone à Pau.\nsoins aux patients de belharra\nContact : Sylvie Martin.");
+    expect(f?.prenom).toBe("Jean");
+    expect(JSON.stringify(f)).not.toMatch(/michelin|etcheberry|danone|pau\b|sylvie|belharra|fontaine/i);
+  });
+  it("ne compte pas un CACES périmé", () => {
+    expect(dure("Paul Durand\nCariste\nCACES 3 périmé\nCACES 1")?.competences).toEqual(["CACES 1"]);
+  });
 });

@@ -67,6 +67,6 @@ Sur le **jeu de test** (voir [`ARCHITECTURE.md`](ARCHITECTURE.md#jeu-de-test)), 
 
 ## Prototype
 
-Le prototype (`app/index.html`) utilise encore l'IA intégrée aux pages publiées dans Claude, uniquement pour la démonstration. Il sera refait pour fonctionner par règles, comme l'agent cible.
+Une première version de l'agent, par règles, est intégrée à `app/index.html` (commande `npm run agent` dans `server/`). Elle fonctionne entièrement dans le navigateur.
 
 Les règles de préparation des fiches sont aussi décrites dans [`skills/preparation-cv-mailing/SKILL.md`](../skills/preparation-cv-mailing/SKILL.md).

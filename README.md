@@ -52,7 +52,7 @@ Présenter des candidats prend du temps et se fait mal :
 
 **Il démarre à zéro** : aucun CV ni aucun modèle de CV n'est nécessaire. Le petit modèle local est livré déjà entraîné sur des textes publics, le glossaire part du référentiel ROME, et le tri appris est neutre au départ. Ensuite, chaque CV reçu et chaque décision du recruteur l'améliorent, société par société. Détail dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-> Le **prototype** (`app/`) utilise encore l'IA intégrée aux pages publiées dans Claude, uniquement pour la démonstration. Il sera refait pour fonctionner entièrement par règles.
+> Une **première version par règles** de l'agent tourne déjà dans la page de démonstration, sans aucune IA extérieure. Le petit modèle local viendra la compléter.
 
 ## État du projet
 
@@ -65,8 +65,9 @@ Présenter des candidats prend du temps et se fait mal :
 | Fiche CV résumée au clic sur un prénom | Prototype |
 | Réponse à une demande : zone au choix (rayon de 10 à 50 km ou autre, départements, régions, ou aucune), carte, élargissement proposé | Prototype |
 | Apprentissage par société : Garder / Retirer avec motif, critères prouvés, glossaire validé, journal | Prototype (mémorisé dans le navigateur) |
-| Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, zone (rayon, départements, régions), schéma de base | Fait — [`server/`](server/README.md), 118 tests |
-| Agent interne : petit modèle local, règles, glossaire, ROME, tri appris | À faire |
+| Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, zone (rayon, départements, régions), schéma de base | Fait — [`server/`](server/README.md), 171 tests |
+| Agent interne par règles : lecture de CV, fiche anonyme, propositions prouvées, tri appris | Fait — [`server/src/agent/`](server/src/agent/), intégré à la page |
+| Petit modèle local de similarité, import complet du ROME | À faire |
 | Lecture des scans (OCR), Word, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
 | Géocodage des adresses (Base Adresse Nationale), vraie carte | À faire |
@@ -77,9 +78,9 @@ Détail dans la [feuille de route](docs/FEUILLE_DE_ROUTE.md) et l'historique dan
 
 ## Essayer
 
-**En ligne** : [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (CV fictifs uniquement). Les boutons de l'assistant n'y fonctionnent pas : ils ont besoin de l'IA de Claude, en attendant l'agent interne.
+**En ligne** : [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (CV fictifs uniquement). L'agent y fonctionne, entièrement dans le navigateur.
 
-**Sur son ordinateur** : ouvrir [`app/index.html`](app/index.html) dans un navigateur. La liste, la recherche, le bloc de mailing, la copie, la fiche CV, le périmètre et la carte fonctionnent hors ligne (seules les polices Google nécessitent Internet). Hors de Claude, les boutons de l'assistant signalent qu'il n'est pas disponible.
+**Sur son ordinateur** : ouvrir [`app/index.html`](app/index.html) dans un navigateur. La liste, la recherche, le bloc de mailing, la copie, la fiche CV, le périmètre et la carte fonctionnent hors ligne (seules les polices Google nécessitent Internet).
 
 ```bash
 cd app && python3 -m http.server 8080

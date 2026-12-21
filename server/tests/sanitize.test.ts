@@ -16,7 +16,7 @@ describe("firstNameOnly", () => {
     expect(firstNameOnly("jean-pierre DUPONT")).toBe("Jean-Pierre");
   });
   it("ignore les caractères invisibles", () => {
-    expect(firstNameOnly("​Anaïs​ Roux")).toBe("Anaïs");
+    expect(firstNameOnly("\u200BAnaïs\u200B Roux")).toBe("Anaïs");
   });
 });
 
@@ -122,7 +122,7 @@ describe("sanitizeCvText — identité et employeurs", () => {
 
 describe("sécurité — texte caché et consignes dans un CV", () => {
   it("retire les caractères invisibles et signale", () => {
-    const r = sanitizeCvText("Cari​ste⁠ expérimenté");
+    const r = sanitizeCvText("Cari\u200Bste\u2060 expérimenté");
     expect(r.text).toBe("Cariste expérimenté");
     expect(r.removed.caracteres_caches).toBe(2);
     expect(r.alerts.length).toBeGreaterThan(0);

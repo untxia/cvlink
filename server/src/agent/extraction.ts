@@ -39,6 +39,8 @@ export interface Disponibilite {
 export interface ProfilAgent {
   prenom: string;
   nom: string;
+  /** false : prénom et nom peut-être inversés, à vérifier par un humain. */
+  prenomSur: boolean;
   contact: { email: string; telephone: string; codePostal: string; ville: string };
   poste_vise: string;
   metiers: MetierProfil[];
@@ -141,7 +143,7 @@ const TITRES = [
 ];
 
 function titreSection(ligne: string): string | null {
-  const l = norm(ligne).replace(/[^a-z' -]/g, "").replace(/\s+/g, " ").trim();
+  const l = norm(ligne).replace(/[^a-z' -]/g, "").replace(/\s+/g, " ").trim().replace(/^(mes|mon) /, "");
   if (!l || l.length > 45) return null;
   for (const t of TITRES) if (t.re.test(l)) return t.cle;
   return null;
@@ -184,6 +186,32 @@ export function lireDisponibilite(texte: string, aujourdHui: Date = new Date()):
   return { type: "inconnue" };
 }
 
+const PARTICULES = new Set(["de", "du", "des", "la", "le", "da", "el", "ben", "d'"]);
+const casseNom = (w: string) => w.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+
+/**
+ * Prénom et nom. « MARTIN Sophie » : le mot tout en majuscules est le nom de famille.
+ * `sur` vaut false quand l'ordre ne peut pas être deviné (« MARTIN SOPHIE ») : à vérifier par un humain.
+ */
+function lireIdentite(brut: string, lignes: string[], glossaire: ReadonlyMap<string, string>): { prenom: string; nom: string; sur: boolean } {
+  const champ = (re: RegExp) => brut.match(re)?.[1]?.trim() ?? "";
+  const pChamp = champ(/^[ \t]*pr[ée]nom[ \t]*:[ \t]*([\p{L}'’-]+)/imu);
+  if (pChamp) return { prenom: casseNom(pChamp), nom: champ(/^[ \t]*nom(?: de famille)?[ \t]*:[ \t]*([\p{L}'’ -]+)/imu), sur: true };
+  for (const l of lignes.slice(0, 6)) {
+    const t = l.replace(/^(m\.|mme|mlle|monsieur|madame)\s+/i, "").trim();
+    if (!t || RE_EMAIL.test(t) || /\d/.test(t) || titreSection(t) || /^(cv|curriculum)\b/i.test(t)) continue;
+    const ms = t.split(/\s+/);
+    if (ms.length < 2 || ms.length > 5 || metiersDansTexte(t, glossaire).length) continue;
+    if (!ms.every((w, i) => /^\p{Lu}[\p{L}'’-]*$/u.test(w) || (i > 0 && PARTICULES.has(w.toLowerCase())))) continue;
+    const majuscules = (w: string) => w.length > 1 && w === w.toUpperCase();
+    const noms = ms.filter(majuscules);
+    const autres = ms.filter((w) => !majuscules(w) && !PARTICULES.has(w.toLowerCase()));
+    if (noms.length && autres.length) return { prenom: casseNom(autres[0]!), nom: ms.filter((w) => w !== autres[0]).join(" "), sur: true };
+    return { prenom: casseNom(ms[0]!), nom: ms.slice(1).join(" "), sur: !noms.length };
+  }
+  return { prenom: "", nom: "", sur: false };
+}
+
 /**
  * Lit un CV en texte. `glossaire` : appellations propres à la société → identifiant de métier.
  * `aujourdHui` sert aux périodes « à aujourd'hui » (fixé dans les tests).
@@ -201,18 +229,7 @@ export function lireCv(
   const email = brut.match(RE_EMAIL)?.[0] ?? "";
   const telephone = brut.match(RE_TEL)?.[0] ?? "";
   const cpv = brut.match(RE_CP_VILLE);
-  let prenom = "";
-  let nom = "";
-  for (const l of lignes.slice(0, 6)) {
-    const t = l.trim();
-    if (!t || RE_EMAIL.test(t) || /\d/.test(t) || titreSection(t) || /^cv\b/i.test(t)) continue;
-    const ms = t.split(/\s+/);
-    if (ms.length >= 2 && ms.length <= 4 && ms.every((w) => /^[A-ZÀ-Ÿ][\p{L}'’-]*$/u.test(w)) && !metiersDansTexte(t, glossaire).length) {
-      prenom = ms[0] ?? "";
-      nom = ms.slice(1).join(" ");
-      break;
-    }
-  }
+  const { prenom, nom, sur: prenomSur } = lireIdentite(brut, lignes, glossaire);
 
   // Sections et expériences
   let section = "debut";
@@ -314,7 +331,7 @@ export function lireCv(
   confiance = Math.min(1, Math.round(confiance * 100) / 100);
 
   return {
-    prenom, nom,
+    prenom, nom, prenomSur,
     contact: { email, telephone, codePostal: cpv?.[1] ?? "", ville: cpv?.[2]?.trim() ?? "" },
     poste_vise, metiers, experiences, habilitations, permis, competences, disponibilite, annees_total,
     texte: brut, confiance, intitulesInconnus,

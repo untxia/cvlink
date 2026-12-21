@@ -46,14 +46,6 @@ export function mots(s: string): string[] {
   return out;
 }
 
-/** Vrai si `phrase` apparaît dans `texte` comme suite de mots entiers (sans tenir compte des accents). */
-export function contientExpression(texte: string, phrase: string): boolean {
-  const p = norm(phrase).replace(/[^a-z0-9]+/g, " ").trim();
-  if (!p) return false;
-  const t = " " + norm(texte).replace(/[^a-z0-9]+/g, " ").trim() + " ";
-  return t.includes(" " + p + " ");
-}
-
 /** Distance d'édition (pour tolérer une faute de frappe sur un mot long). */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;

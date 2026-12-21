@@ -54,7 +54,7 @@ Presenting candidates takes time and is done poorly:
 
 **It starts from zero**: no CVs and no CV model are needed. The small local model ships already trained on public text, the glossary starts from the ROME taxonomy, and the learned ranking is neutral at first. From then on, every CV received and every recruiter decision improve it, company by company. Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (French).
 
-> The **prototype** (`app/`) still uses the AI built into pages published in Claude, for demonstration only. It will be rebuilt to work entirely on rules.
+> A **first rule-based version** of the agent already runs in the demo page, with no outside AI. The small local model will complete it.
 
 ## Project status
 
@@ -67,8 +67,9 @@ Presenting candidates takes time and is done poorly:
 | Summarised CV card when clicking a first name | Prototype |
 | Answering a request: chosen area (10–50 km radius or other, départements, regions, or none), map, suggestion to widen | Prototype |
 | Per-company learning: Keep / Remove with reason, proven requirements, approved glossary, log | Prototype (stored in the browser) |
-| CV cleaning, reading PDF / HTML / text / JSON Resume, area filter (radius, départements, regions), database schema | Done — [`server/`](server/README.md), 118 tests |
-| In-house agent: small local model, rules, glossary, ROME, learned ranking | To do |
+| CV cleaning, reading PDF / HTML / text / JSON Resume, area filter (radius, départements, regions), database schema | Done — [`server/`](server/README.md), 171 tests |
+| Rule-based in-house agent: CV reading, anonymous card, proven proposals, learned ranking | Done — [`server/src/agent/`](server/src/agent/), built into the page |
+| Small local similarity model, full ROME import | To do |
 | Reading scans (OCR), Word, interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |
 | Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |
 | Address geocoding (French national address base), real map | To do |
@@ -79,9 +80,9 @@ Details in the [roadmap](docs/FEUILLE_DE_ROUTE.md) and history in the [logbook](
 
 ## Try it
 
-**Online**: [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (fictional CVs only). The assistant buttons do not work there: they need Claude's AI until the in-house agent is built.
+**Online**: [untxia.github.io/cvlink](https://untxia.github.io/cvlink/) (fictional CVs only). The agent works there, entirely in the browser.
 
-**On your computer**: open [`app/index.html`](app/index.html) in a browser. The list, search, mailing block, copy, CV card, radius and map work offline (only Google Fonts need the internet). Outside Claude, the assistant buttons say it is unavailable.
+**On your computer**: open [`app/index.html`](app/index.html) in a browser. The list, search, mailing block, copy, CV card, radius and map work offline (only Google Fonts need the internet).
 
 ```bash
 cd app && python3 -m http.server 8080

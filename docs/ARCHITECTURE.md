@@ -13,7 +13,7 @@
 | Nettoyage | Prénom seul, ni coordonnées ni employeurs | Règles dans la page | `server/src/sanitize.ts` (fait) |
 | Base | Profils nettoyés, coordonnées, vecteurs, glossaire, journal | Tableau JavaScript | PostgreSQL + pgvector + PostGIS (UE), cloisonné par société |
 | Zone | Rayon au choix, départements ou régions, ou aucune ; disponibilité, société | `rqEligible` | `server/src/distance.ts` + `departements.ts` (faits) puis PostGIS |
-| **Agent interne** | Chercher, vérifier, classer, expliquer | IA de Claude (démonstration seulement) | Petit modèle local + règles + glossaire + tri appris |
+| **Agent interne** | Chercher, vérifier, classer, expliquer | Agent par règles (fait) | Petit modèle local + règles + glossaire + tri appris |
 | Interface | Demande, carte, propositions, bloc de mailing, fiche CV | Page HTML | Application web protégée par identifiant |
 | Envoi | Mailing aux entreprises | Copier/coller | Idem au départ (validation humaine) |
 
@@ -175,7 +175,7 @@ Il sera complété par de vraies demandes pendant le pilote.
 
 ## Environnements
 
-- `app/` : prototype statique. Il utilise encore l'IA de Claude pour la démonstration ; il sera refait pour fonctionner par règles.
+- `app/` : prototype statique. L'agent par règles y est intégré.
 - `server/` : socle TypeScript (nettoyage, lecture des CV, périmètre, schéma de base). Aucune clé d'IA nécessaire ; seulement `DATABASE_URL`, jamais dans le dépôt.
 
 Voir aussi : [`AGENT_IA.md`](AGENT_IA.md), [`APPRENTISSAGE.md`](APPRENTISSAGE.md), [`FORMATS_CV.md`](FORMATS_CV.md), [`INTEGRATIONS.md`](INTEGRATIONS.md), [`RGPD.md`](RGPD.md), [`FEUILLE_DE_ROUTE.md`](FEUILLE_DE_ROUTE.md).

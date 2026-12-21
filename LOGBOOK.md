@@ -8,6 +8,20 @@ Most recent entries first.
 
 ---
 
+## 22 December 2026 — The in-house agent works
+
+**Decisions**
+- CVlink becomes a **SaaS** rented by subscription. Default hosting: Supabase (EU) and Vercel; payment (Stripe) comes last.
+
+**Done**
+- **Rule-based in-house agent**, no API and no outside AI: it reads a CV, prepares the anonymous card, proposes profiles with proof and learns from Keep / Remove. It works on the online site.
+- **1,000 fictional French CVs** generated on every test run, and a survey of existing [CV libraries](docs/BIBLIOTHEQUES_CV.md) (French). **171 tests**.
+- Checked by the **Ikerle** (security) and **Sendo** (code quality) agents; automatic tests added.
+
+**Note**: these results are on invented CVs. Real CVs, with consent, are needed to know the true quality.
+
+---
+
 ## 3 December 2026 (evening) — Search by département or region
 
 **Decision**: besides a radius, the recruiter can search **by département** (one or more) or **by whole region**.

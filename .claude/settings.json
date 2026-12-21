@@ -1,0 +1,3 @@
+{
+  "permissions": { "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./server/.env)", "Read(~/.ssh/**)"] }
+}
