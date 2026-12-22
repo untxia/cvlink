@@ -8,6 +8,19 @@ Most recent entries first.
 
 ---
 
+## 22 December 2026 (night) — Compare, with the agent, and sign-in screen
+
+**Decisions**
+- Recruiters can put several candidates side by side and keep several at once.
+- The sign-in screen is ready but **switched off**.
+
+**Done**
+- **Compare**: 2 to 4 candidates from the list, or everyone the agent suggests. Job, experience, availability, distance, skills.
+- **The agent takes part** (`server/src/agent/comparaison.ts`): it reads the need, says what is proven, what is missing and which question to ask. It never names a winner. Every choice teaches it.
+- **Sign-in** (`app/connexion.html`, guide in `docs/COMPTES.md`): account, forgotten password, company space. Tried against a fake server, not the real one yet.
+
+---
+
 ## 22 December 2026 (night) — A company can add its own CVs
 
 **Decisions**

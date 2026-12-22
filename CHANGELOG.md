@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Comparer et connexion
+
+- Comparaison de profils, avec avis de l'agent : `comparer()` et `tests/comparaison.test.ts`.
+- `app/connexion.html` et `app/config.js` : comptes prêts, désactivés (`docs/COMPTES.md`).
+
 ## [Non publié] — Espace société : import, scans, boîte mail
 
 - `app/espace.html` : connexion, création de la société, import de fichiers ou d'un dossier, validation des fiches, recherche, boîte mail.

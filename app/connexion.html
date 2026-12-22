@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#d9f3ee">
+<title>Connexion à CVlink</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<style>
+:root { --bg: #d9f3ee; --surface: #fff; --surface-2: #effaf7; --ink: #1e1b4b; --muted: #4d4b75; --line: #c3e3dc; --accent: #4f46e5; --accent-bas: #312e81; --accent-ink: #fff; --lien: #3730a3; --blanc-bas: #b9cfd0; --carte-bas: #a9ddd3; --ok: #0b6b60; --err: #b42318; --jaune: #ffe6a8; --jaune-ink: #5c3300; --police: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif; --ressort: cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #14143a; --surface: #23235a; --surface-2: #1c1c4a; --ink: #f1f0ff; --muted: #bab8e4; --line: #3a3a7a; --accent: #7c74ff; --accent-bas: #3d36b8; --accent-ink: #0f0e30; --lien: #c0bcff; --blanc-bas: #0c0c28; --carte-bas: #0c0c28; --ok: #6ee7d3; --err: #ff9d92; --jaune: #4a3608; --jaune-ink: #ffd36b; color-scheme: dark; } }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 500 16px/1.45 var(--police); display: grid; align-content: center; justify-items: center; padding: 24px 16px; overflow-x: hidden; }
+main { width: 100%; max-width: 440px; }
+.logo { display: block; width: 190px; height: auto; margin: 0 auto 20px; }
+.carte { position: relative; background: var(--surface); border-radius: 30px; padding: 24px 22px 20px; box-shadow: 0 8px 0 var(--carte-bas); animation: arrive .55s var(--ressort); }
+@keyframes arrive { from { transform: translateY(34px) scale(.95); } }
+h1 { margin: 0 0 4px; font-size: 1.85rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+p { margin: 0; } .aide { color: var(--muted); } a { color: var(--lien); font-weight: 700; }
+.avis { margin-bottom: 18px; padding: 12px 16px; border-radius: 18px; background: var(--jaune); color: var(--jaune-ink); font-weight: 700; }
+.onglets { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 20px; background: var(--surface-2); margin-bottom: 20px; }
+.onglets::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 16px; background: var(--accent); box-shadow: inset 0 -4px 0 var(--accent-bas); transition: transform .45s var(--ressort); }
+.onglets.deux::before { transform: translateX(100%); }
+.onglets button { position: relative; min-height: 48px; border: 0; background: none; color: var(--ink); font: 700 16px var(--police); cursor: pointer; border-radius: 16px; } .onglets button[aria-pressed="true"] { color: var(--accent-ink); }
+form { display: grid; gap: 16px; margin-top: 18px; animation: glisse .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes glisse { from { transform: translateX(26px); opacity: 0; } }
+label { display: grid; gap: 6px; font-weight: 700; } label small { font-weight: 500; color: var(--muted); font-size: 14px; }
+input, select { width: 100%; min-height: 52px; font: 500 17px var(--police); color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; } input:focus, select:focus { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.mdp { position: relative; display: block; } .mdp input { padding-right: 92px; } .mdp button { position: absolute; right: 6px; top: 4px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--lien); font: 700 15px var(--police); cursor: pointer; }
+.btn { width: 100%; min-height: 62px; border: 0; border-radius: 22px; background: #2dd4bf; color: #06302b; font: 800 19px var(--police); box-shadow: 0 7px 0 #0b6b60; margin-bottom: 7px; cursor: pointer; transition: transform .28s var(--ressort), box-shadow .28s var(--ressort); }
+.btn:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 1px 0 #0b6b60; transition-duration: .06s; }
+.btn.blanc { background: var(--surface-2); color: var(--ink); box-shadow: 0 6px 0 var(--blanc-bas); }
+:disabled { opacity: .55; cursor: not-allowed !important; }
+.lien { justify-self: center; border: 0; background: none; min-height: 44px; color: var(--lien); font: 700 16px var(--police); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#message { min-height: 1.4em; margin-top: 12px; font-weight: 700; color: var(--ok); } #message.err { color: var(--err); animation: non .4s; }
+@keyframes non { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.pied { text-align: center; margin-top: 22px; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html" aria-label="Retour à CVlink"><img class="logo" src="../assets/logo.png" width="1226" height="335" alt="CVlink"></a>
+  <p class="avis" id="avis" hidden>Les comptes ne sont pas encore ouverts. Cet écran est un aperçu : rien n'est envoyé.</p>
+  <div class="carte">
+    <div class="onglets" id="onglets"><button type="button" data-vers="entrer" aria-pressed="true">Se connecter</button><button type="button" data-vers="creer" aria-pressed="false">Créer un compte</button></div>
+    <h1 id="titre" tabindex="-1">Bon retour</h1><p class="aide" id="sous"></p>
+
+    <form id="f-entrer">
+      <label>Adresse e-mail<input name="email" type="email" autocomplete="username" required></label>
+      <label>Mot de passe<span class="mdp"><input name="mdp" type="password" autocomplete="current-password" required><button type="button" data-voir aria-pressed="false">Afficher</button></span></label>
+      <button class="btn" type="submit">Se connecter</button>
+      <button class="lien" type="button" data-vers="oubli">Mot de passe oublié</button>
+    </form>
+    <form id="f-creer" hidden>
+      <label>Adresse e-mail professionnelle<input name="email" type="email" autocomplete="username" required></label>
+      <label>Mot de passe <small>12 caractères au moins. Une phrase est plus facile à retenir.</small><span class="mdp"><input name="mdp" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="button" data-voir aria-pressed="false">Afficher</button></span></label>
+      <button class="btn" type="submit">Créer mon compte</button>
+    </form>
+    <form id="f-oubli" hidden>
+      <label>Adresse e-mail<input name="email" type="email" autocomplete="username" required></label>
+      <button class="btn" type="submit">Recevoir le lien</button>
+      <button class="lien" type="button" data-vers="entrer">Revenir à la connexion</button>
+    </form>
+    <form id="f-nouveau" hidden>
+      <label>Nouveau mot de passe <small>12 caractères au moins.</small><span class="mdp"><input name="mdp" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="button" data-voir aria-pressed="false">Afficher</button></span></label>
+      <button class="btn" type="submit">Enregistrer le mot de passe</button>
+    </form>
+    <form id="f-espace" hidden>
+      <label>Nom de la société<input name="nom" autocomplete="organization" minlength="2" maxlength="120" required></label>
+      <label>Pays<select name="pays" autocomplete="country" required></select></label>
+      <button class="btn" type="submit">Créer l'espace</button>
+      <button class="lien" type="button" data-sortir>Se déconnecter</button>
+    </form>
+    <form id="f-dedans" hidden>
+      <a class="btn" href="espace.html" style="display:grid;place-items:center;text-decoration:none">Ouvrir mon espace</a>
+      <button class="lien" type="button" data-sortir>Se déconnecter</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </div>
+  <p class="pied"><a href="index.html">Essayer la démo sans compte</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+"use strict";
+(function () {
+  var C = window.CVLINK_CONFIG || {}, actif = C.comptesActifs === true && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(C.url) && /^(sb_publishable_|eyJ)/.test(C.clePublique);
+  var sb = null, $ = function (id) { return document.getElementById(id); }, recup = /[#&]type=recovery(&|$)/.test(location.hash);
+  var VUES = {
+    entrer: ["Bon retour", "Retrouvez vos candidats et vos demandes."], creer: ["Créez votre compte", "Vous créerez ensuite l'espace de votre société."],
+    oubli: ["Mot de passe oublié ?", "On vous envoie un lien pour en choisir un autre."], nouveau: ["Choisissez un nouveau mot de passe", ""],
+    espace: ["Votre société", "Ses candidats ne seront visibles que par ses membres."], dedans: ["Vous êtes connecté", ""]
+  };
+  function dire(t, err) { var m = $("message"); m.textContent = ""; m.className = ""; void m.offsetWidth; m.textContent = t || ""; m.className = err ? "err" : ""; }
+  function montrer(v, focus) {
+    Object.keys(VUES).forEach(function (k) { $("f-" + k).hidden = k !== v; });
+    $("titre").textContent = VUES[v][0]; $("sous").textContent = VUES[v][1]; dire("");
+    $("onglets").hidden = v !== "entrer" && v !== "creer"; $("onglets").classList.toggle("deux", v === "creer");
+    document.querySelectorAll("#onglets button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.vers === v)); });
+    if (focus) $("titre").focus();
+  }
+  /* Messages volontairement vagues sur l'existence d'un compte : on ne révèle jamais qui est inscrit. */
+  function erreur(e) {
+    var c = (e && (e.code || "")) + " " + (e && e.message || "");
+    if (/invalid_credentials|Invalid login/i.test(c)) return "Adresse ou mot de passe incorrect.";
+    if (/email_not_confirmed/i.test(c)) return "Confirmez d'abord votre adresse avec le lien reçu par e-mail.";
+    if (/weak_password/i.test(c)) return "Mot de passe trop facile à deviner. Choisissez-en un autre.";
+    if (/same_password/i.test(c)) return "Choisissez un mot de passe différent de l'ancien.";
+    if (/rate_limit|429/i.test(c)) return "Trop d'essais. Réessayez dans quelques minutes.";
+    if (/signup_disabled/i.test(c)) return "Les inscriptions sont fermées pour le moment.";
+    if (/Limite de 5/i.test(c)) return "Vous administrez déjà 5 sociétés, c'est le maximum.";
+    if (/fetch|network/i.test(c)) return "Pas de connexion. Vérifiez Internet, puis réessayez.";
+    return "Cela n'a pas fonctionné. Réessayez dans un instant.";
+  }
+  function verifier(r) { if (r.error) throw r.error; return r.data; }
+  var retour = location.origin + location.pathname;
+
+  async function suite() {
+    if (recup) { montrer("nouveau", true); return; }
+    var s = verifier(await sb.auth.getSession()).session; if (!s) { montrer("entrer"); return; }
+    var orgs = verifier(await sb.from("organisations").select("id, nom").order("nom"));
+    if (orgs.length) { montrer("dedans", true); $("sous").textContent = orgs.map(function (o) { return o.nom; }).join(", "); return; }
+    var sel = $("f-espace").elements.pays;
+    if (!sel.options.length) verifier(await sb.from("pays").select("code, nom_fr").order("nom_fr")).forEach(function (p) { sel.add(new Option(p.nom_fr, p.code, false, p.code === "FR")); });
+    montrer("espace", true);
+  }
+  var ACTIONS = {
+    entrer: async function (f) { verifier(await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.mdp.value })); f.mdp.value = ""; await suite(); },
+    creer: async function (f) {
+      var d = verifier(await sb.auth.signUp({ email: f.email.value.trim(), password: f.mdp.value, options: { emailRedirectTo: retour } })); f.mdp.value = "";
+      if (d.session) { await suite(); return; }
+      montrer("entrer", true); dire("Regardez vos e-mails : un lien confirme votre adresse. Si vous avez déjà un compte, connectez-vous.");
+    },
+    oubli: async function (f) { verifier(await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: retour })); montrer("entrer", true); dire("Si cette adresse a un compte, le lien vient de partir."); },
+    nouveau: async function (f) { verifier(await sb.auth.updateUser({ password: f.mdp.value })); f.mdp.value = ""; recup = false; await suite(); },
+    espace: async function (f) { verifier(await sb.rpc("creer_organisation", { p_nom: f.nom.value.trim(), p_pays: f.pays.value })); await suite(); }
+  };
+  Object.keys(ACTIONS).forEach(function (k) {
+    $("f-" + k).addEventListener("submit", async function (e) {
+      e.preventDefault(); if (!sb) { dire("Les comptes ne sont pas encore ouverts.", true); return; }
+      var b = e.target.querySelector(".btn"); b.disabled = true; dire("");
+      try { await ACTIONS[k](e.target.elements); } catch (x) { dire(erreur(x), true); } finally { b.disabled = false; }
+    });
+  });
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.vers) montrer(b.dataset.vers);
+    if (b.hasAttribute("data-voir")) { var i = b.previousElementSibling, v = i.type === "password"; i.type = v ? "text" : "password"; b.textContent = v ? "Masquer" : "Afficher"; b.setAttribute("aria-pressed", String(v)); }
+    if (b.hasAttribute("data-sortir") && sb) { await sb.auth.signOut({ scope: "local" }); montrer("entrer", true); }
+  });
+
+  montrer("entrer");
+  if (!actif) { $("avis").hidden = false; document.querySelectorAll("form input, form select, form .btn, [data-voir]").forEach(function (x) { x.disabled = true; }); return; }
+  /* Le retour depuis un e-mail peut porter une erreur (lien périmé). */
+  var perime = /error_code=|error=/.test(location.hash + location.search);
+  var js = document.createElement("script"); js.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"; js.integrity = "sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"; js.crossOrigin = "anonymous";
+  js.onerror = function () { dire("Pas de connexion. Vérifiez Internet, puis rechargez la page.", true); };
+  js.onload = function () {
+    sb = window.supabase.createClient(C.url, C.clePublique);
+    sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { recup = true; setTimeout(function () { montrer("nouveau", true); }, 0); } });
+    suite().then(function () { if (perime) { dire("Ce lien a expiré. Demandez-en un nouveau.", true); history.replaceState(null, "", location.pathname); } }, function (x) { dire(erreur(x), true); });
+  };
+  document.head.appendChild(js);
+})();
+</script>
+</body>
+</html>

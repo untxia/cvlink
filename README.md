@@ -76,7 +76,8 @@ Présenter des candidats prend du temps et se fait mal :
 | Carte du monde, recherche d'une ville dans tous les pays | Prototype |
 | CV en anglais, espagnol, portugais, allemand, italien, néerlandais | Prototype |
 | Base de données multi-sociétés | Installée et testée |
-| Écran de connexion | À faire |
+| Comparer plusieurs candidats, avec l'avis de l'agent | Prototype |
+| Écran de connexion au style de la page | Prêt, désactivé |
 | Position des candidats, à la commune (France) | Fait |
 | Liens de fiches privés dans le mailing | Prêts dans la base, page à faire |
 | Validation RGPD | À faire avant toute donnée réelle |

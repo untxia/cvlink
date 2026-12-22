@@ -8,5 +8,6 @@ export * from "./langues.js";
 export * from "./extraction.js";
 export * from "./demande.js";
 export * from "./moteur.js";
+export * from "./comparaison.js";
 export * from "./apprentissage.js";
 export * from "./preparation.js";

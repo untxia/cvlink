@@ -8,6 +8,19 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 (nuit) — Comparer, avec l'agent, et écran de connexion
+
+**Décisions**
+- Le recruteur peut mettre plusieurs candidats côte à côte et en garder plusieurs d'un coup.
+- L'écran de connexion est prêt, mais **désactivé**.
+
+**Fait**
+- **Comparer** : 2 à 4 candidats depuis la liste, ou tous ceux que l'agent propose. Poste, expérience, disponibilité, distance, compétences.
+- **L'agent y participe** (`server/src/agent/comparaison.ts`) : il lit le besoin, dit ce qui est prouvé, ce qui manque, et quelle question poser. Il ne désigne jamais de gagnant. Chaque choix lui sert à apprendre.
+- **Connexion** (`app/connexion.html`, mode d'emploi dans `docs/COMPTES.md`) : compte, mot de passe oublié, espace de la société. Essayé avec un faux serveur, pas encore avec le vrai.
+
+---
+
 ## 22 décembre 2026 (nuit) — Une société peut ajouter ses CV
 
 **Décisions**

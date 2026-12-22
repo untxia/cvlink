@@ -78,7 +78,8 @@ Presenting candidates takes time and is done poorly:
 | World map, city search in every country | Prototype |
 | CVs in English, Spanish, Portuguese, German, Italian, Dutch | Prototype |
 | Multi-company database | Installed and tested |
-| Sign-in screen | To do |
+| Compare several candidates, with the agent's view | Prototype |
+| Sign-in screen | Ready, switched off |
 | Address geocoding | To do |
 | Accounts, organisations, private CV links | To do |
 | GDPR review | To do before any real data |
