@@ -8,6 +8,22 @@ Most recent entries first.
 
 ---
 
+## 22 December 2026 (night) — A company can add its own CVs
+
+**Decisions**
+- For tests, the company uses the CVs it has **already received**: replies to its ads and unsolicited applications.
+- Mailbox: the company **forwards** applications to a CVlink address. CVlink never enters its mailbox. Reading Gmail directly would require a yearly Google security assessment.
+- A card is only proposed once a person has approved it.
+
+**Done**
+- New page [`app/espace.html`](app/espace.html): account, import, cards to approve, search, mailbox.
+- Reads Word, OpenDocument, saved emails, scans and photos. Scans are read on the recruiter's own device.
+- Live trial with a fictional email (one Word file, one PDF): CVs filed and anonymised, then everything erased, files included.
+
+**Note**: receiving emails still needs a domain and a Brevo key. No real CV before the GDPR agreement is signed.
+
+---
+
 ## 22 December 2026 (night) — "Relief" style, database installed
 
 **Decisions**

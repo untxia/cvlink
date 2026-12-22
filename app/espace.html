@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CVlink, espace société</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://ilnyyhclmvxksqlnzxvr.supabase.co https://cdn.jsdelivr.net https://geo.api.gouv.fr data: blob:; form-action 'self'; base-uri 'none'">
+<link rel="icon" href="../assets/logo-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="espace.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" aria-label="Voir la démo CVlink"><img src="../assets/logo.png" alt="CVlink" width="176" height="48"></a>
+    <button class="btn ghost sm" id="sortir" type="button" hidden>Se déconnecter</button>
+  </header>
+  <p class="status" id="message" role="status" aria-live="polite"></p>
+  <noscript>Cette page a besoin de JavaScript.</noscript>
+
+  <main id="m-compte" hidden>
+    <form class="bloc etroit" id="f-compte">
+      <h1 id="compte-titre">Connexion</h1>
+      <label id="l-email">E-mail professionnel<input name="email" type="email" autocomplete="username" required></label>
+      <label id="l-mdp">Mot de passe<input name="mdp" type="password" autocomplete="current-password" minlength="10" required></label>
+      <p class="aide" id="aide-mdp" hidden>10 caractères au moins.</p>
+      <button class="btn grand" id="compte-ok">Se connecter</button>
+      <div class="liens"><button type="button" class="lien" id="vers-inscription">Créer un compte</button><button type="button" class="lien" id="vers-oubli">Mot de passe oublié</button></div>
+    </form>
+  </main>
+
+  <main id="m-societe" hidden>
+    <form class="bloc etroit" id="f-societe">
+      <h1>Votre société</h1>
+      <label>Nom de la société<input name="nom" minlength="2" maxlength="120" required autocomplete="organization"></label>
+      <button class="btn grand">Créer l'espace</button>
+      <p class="aide">Vos CV sont rangés dans un espace séparé, hébergé à Paris. Les autres sociétés n'y ont pas accès.</p>
+    </form>
+  </main>
+
+  <main id="m-espace" hidden>
+    <div class="titre"><h1 id="nom-societe"></h1><select id="choix-societe" aria-label="Changer de société" hidden></select></div>
+    <div class="nav" role="tablist" aria-label="Rubriques">
+      <button role="tab" type="button" id="t-ajouter" aria-controls="v-ajouter" aria-selected="true">Ajouter</button>
+      <button role="tab" type="button" id="t-fiches" aria-controls="v-fiches" aria-selected="false" tabindex="-1">Fiches<span class="badge" id="nb-relire" hidden></span></button>
+      <button role="tab" type="button" id="t-chercher" aria-controls="v-chercher" aria-selected="false" tabindex="-1">Chercher</button>
+      <button role="tab" type="button" id="t-mail" aria-controls="v-mail" aria-selected="false" tabindex="-1">Boîte mail</button>
+    </div>
+
+    <section id="v-ajouter" role="tabpanel" aria-labelledby="t-ajouter">
+      <div class="bloc" id="depot">
+        <h2>Ajouter des CV</h2>
+        <p class="aide">PDF, Word, OpenDocument, photo ou scan, page web, texte. Vous pouvez aussi déposer des mails enregistrés (.eml) : CVlink en sort les CV.</p>
+        <label class="case"><input type="checkbox" id="accord"> Ces CV sont fictifs, ou notre accord sur la protection des données est signé avec CVlink.</label>
+        <div class="touches">
+          <button class="btn go" id="b-fichiers" type="button" disabled>Choisir des fichiers</button>
+          <button class="btn ghost" id="b-dossier" type="button" disabled>Choisir un dossier</button>
+        </div>
+        <input type="file" id="i-fichiers" multiple hidden accept=".pdf,.docx,.odt,.html,.htm,.txt,.md,.jpg,.jpeg,.png,.eml">
+        <input type="file" id="i-dossier" webkitdirectory hidden>
+      </div>
+      <div class="bloc" id="suivi" hidden>
+        <h2 id="suivi-titre">Import</h2>
+        <progress id="barre" value="0" max="1" aria-label="Avancement de l'import"></progress>
+        <p id="bilan" role="status"></p>
+        <ul class="liste" id="lignes"></ul>
+      </div>
+    </section>
+
+    <section id="v-fiches" role="tabpanel" aria-labelledby="t-fiches" hidden>
+      <div class="bloc" id="scans" hidden>
+        <h2>Scans reçus par mail</h2>
+        <p class="aide" id="scans-texte"></p>
+        <button class="btn" id="b-scans" type="button">Lire les scans</button>
+      </div>
+      <div class="bloc">
+        <div class="tete"><h2>Fiches</h2><select id="filtre" aria-label="Fiches à afficher"><option value="relire">À valider</option><option value="tout">Toutes</option></select></div>
+        <p class="aide">Une fiche n'est proposée dans les recherches qu'une fois validée.</p>
+        <button class="btn go" id="b-sures" type="button" hidden>Valider les fiches bien lues</button>
+        <ul class="liste" id="fiches"></ul>
+        <button class="btn ghost" id="b-suite" type="button" hidden>Afficher la suite</button>
+      </div>
+    </section>
+
+    <section id="v-chercher" role="tabpanel" aria-labelledby="t-chercher" hidden>
+      <form class="bloc" id="f-chercher">
+        <h2>Chercher des profils</h2>
+        <label>Besoin du client<textarea name="texte" rows="3" minlength="8" maxlength="5000" required placeholder="Ex. Cariste CACES 3, 2 ans d'expérience, début lundi"></textarea></label>
+        <div class="deux">
+          <label>Zone<select name="zone" id="zone"><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="40">40 km</option><option value="50">50 km</option><option value="dep">Départements</option><option value="">Partout</option></select></label>
+          <label id="l-lieu">Lieu de la mission<input name="lieu" id="lieu" autocomplete="off" list="communes" placeholder="Ex. Bayonne"></label>
+          <label id="l-dep" hidden>Départements<input name="deps" placeholder="Ex. 64, 40"></label>
+        </div>
+        <datalist id="communes"></datalist>
+        <button class="btn grand" id="b-chercher">Proposer des profils</button>
+      </form>
+      <div id="resultats" aria-live="polite"></div>
+    </section>
+
+    <section id="v-mail" role="tabpanel" aria-labelledby="t-mail" hidden>
+      <div class="bloc" id="mail"></div>
+    </section>
+  </main>
+</div>
+<dialog id="fiche" aria-labelledby="fiche-nom"><div id="fiche-corps"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script type="module" src="espace.js"></script>
+</body>
+</html>

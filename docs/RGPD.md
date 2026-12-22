@@ -34,6 +34,17 @@ Quand CVlink est proposé à des organisations clientes, **l'organisation est re
 - La position (« Autour de moi ») est arrondie à environ 1 km et reste dans le navigateur ; le fond de carte affiché révèle toutefois la zone.
 - Ces services sont offerts sans garantie. Avant la vente : héberger la carte et la recherche de lieux, ou prendre une offre avec engagement.
 
+## Services appelés par l'espace société
+
+| Service | Ce qu'il reçoit | Où |
+|---|---|---|
+| Supabase | CV, fiches, comptes | Base et fichiers à Paris ; **à vérifier** : la fonction `api` s'exécute au plus près de l'appelant, sauf réglage de région |
+| geo.api.gouv.fr | Code postal du candidat (sans nom ni adresse), ville de la mission | État français |
+| jsDelivr | Adresse IP du recruteur (chargement des programmes, dont l'OCR) ; jamais un CV | Réseau mondial |
+| Brevo (quand la réception sera branchée) | Mails de candidature transférés, avec leurs pièces jointes | Durée de conservation chez Brevo et contrat à vérifier |
+
+Les documents reçus par mail qui ne sont pas des CV ne sont pas enregistrés. Effacer un candidat efface aussi ses fichiers.
+
 ## Points à valider avant la mise en service
 
 1. **Base légale** et information des candidats : mention dans le dossier d'inscription ou la politique de confidentialité de l'organisation que le profil peut être présenté à des entreprises clientes sous forme résumée (prénom seul, sans coordonnées). Vérifier si un **consentement** est requis pour une présentation sous forme de lien.

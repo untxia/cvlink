@@ -68,14 +68,17 @@ Présenter des candidats prend du temps et se fait mal :
 | Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, zone (rayon, départements, régions), schéma de base | Fait — [`server/`](server/README.md), 171 tests |
 | Agent interne par règles : lecture de CV, fiche anonyme, propositions prouvées, tri appris | Fait — [`server/src/agent/`](server/src/agent/), intégré à la page |
 | Petit modèle local de similarité, import complet du ROME | À faire |
-| Lecture des scans (OCR), Word, CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
+| Espace société : compte, import d'un dossier de CV, fiches à valider, recherche | En service, à tester avec des CV fictifs — [`app/espace.html`](app/espace.html) |
+| Lecture de Word, OpenDocument, mails enregistrés, scans et photos | Fait |
+| Boîte mail : adresse de réception par société | Codé et essayé, attend un domaine et une clé Brevo |
+| CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
 | Carte du monde, recherche d'une ville dans tous les pays | Prototype |
 | CV en anglais, espagnol, portugais, allemand, italien, néerlandais | Prototype |
 | Base de données multi-sociétés | Installée et testée |
 | Écran de connexion | À faire |
-| Géocodage des adresses (Base Adresse Nationale) | À faire |
-| Comptes, organisations, liens de fiches privés | À faire |
+| Position des candidats, à la commune (France) | Fait |
+| Liens de fiches privés dans le mailing | Prêts dans la base, page à faire |
 | Validation RGPD | À faire avant toute donnée réelle |
 
 Détail dans la [feuille de route](docs/FEUILLE_DE_ROUTE.md) et l'historique dans le [carnet de bord](CARNET_DE_BORD.md).

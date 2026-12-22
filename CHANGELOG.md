@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Espace société : import, scans, boîte mail
+
+- `app/espace.html` : connexion, création de la société, import de fichiers ou d'un dossier, validation des fiches, recherche, boîte mail.
+- Fonction `api` (`server/src/api/`, en ligne sur Supabase) : import, scans, réception des mails (message brut ou format Brevo), recherche, nettoyage.
+- Lecture de Word (`.docx`), OpenDocument (`.odt`), mails enregistrés (`.eml`), scans et photos (OCR dans le navigateur, `app/ocr.js`).
+- Base : `imports`, `profils_agent`, `receptions`, `fichiers_a_supprimer` ; enregistrement en une seule opération, doublons, mise à jour d'un même candidat, limite de 500 CV à l'essai, effacement de nuit.
+- 25 tests de plus (243 au total).
+
 ## [Non publié] — Style Relief
 
 - Page refaite : navigation par rubriques, grande carte inclinée, repères en 3D, sonde de recherche, paquet de profils à garder ou retirer, envol vers le mail, chaîne d'apprentissage. Thème sombre et mouvement réduit gérés.

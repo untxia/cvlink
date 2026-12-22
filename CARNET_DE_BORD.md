@@ -8,6 +8,22 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 (nuit) — Une société peut ajouter ses CV
+
+**Décisions**
+- Pour les tests, la société utilise les CV qu'elle a **déjà reçus** : réponses à ses annonces et candidatures spontanées.
+- Boîte mail : la société **transfère** ses candidatures vers une adresse CVlink. CVlink n'entre jamais dans sa boîte. Lire Gmail directement imposerait un audit de sécurité annuel de Google.
+- Une fiche n'est proposée qu'après validation par une personne.
+
+**Fait**
+- Nouvelle page [`app/espace.html`](app/espace.html) : compte, import, fiches à valider, recherche, boîte mail.
+- Lecture de Word, OpenDocument, mails enregistrés, scans et photos. Les scans sont lus sur l'appareil du recruteur.
+- Essai en ligne avec un mail fictif (un Word et un PDF) : CV rangés, anonymisés, puis tout effacé, fichiers compris.
+
+**À savoir** : la réception des mails attend un domaine et une clé Brevo. Aucun vrai CV avant l'accord RGPD signé.
+
+---
+
 ## 22 décembre 2026 (nuit) — Style « Relief » et base installée
 
 **Décisions**
