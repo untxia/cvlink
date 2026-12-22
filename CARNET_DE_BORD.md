@@ -8,6 +8,21 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 (nuit) — Style « Relief » et base installée
+
+**Décisions**
+- Style choisi parmi quatre : **Relief** (touches en 3D) avec la **grande carte**, et beaucoup d'animations.
+- « untxia's Project » mis en pause sur Supabase pour libérer une place gratuite.
+
+**Fait**
+- Page refaite en cinq rubriques : Chercher, Candidats, Mail, Ajouter, Retours. La carte vient en premier, les profils se décident un par un (boutons, glissement du doigt ou flèches du clavier).
+- Chaque animation répond à un geste. Elles s'arrêtent si l'appareil demande moins de mouvement.
+- Base installée sur Supabase, projet « cvlink », à Paris. Contrôlée identique à la version testée (`server/scripts/empreinte-base.sql`), et 7 essais de cloisonnement réussis en ligne.
+
+**Reste à faire** : l'écran de connexion. La page est toujours une démo et n'écrit rien dans la base.
+
+---
+
 ## 22 décembre 2026 (nuit) — CVlink se prépare au monde entier
 
 **Décision** : préparer dès maintenant les autres pays (données, comptes, carte, langues), tout en vérifiant chaque pays avant de l'ouvrir à la vente.

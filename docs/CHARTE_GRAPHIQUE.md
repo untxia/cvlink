@@ -4,6 +4,8 @@ Identité visuelle de **CVlink** : logo, couleurs, typographie, effets, mouvemen
 
 CVlink est un produit **indépendant**. Son identité (tuile indigo, lettres indigo et turquoise) est propre et ne reprend aucun élément d'une autre marque.
 
+> **Interface, depuis décembre 2026 : style « Relief ».** Police Bricolage Grotesque ; fond menthe `#d9f3ee`, encre `#1e1b4b`, indigo `#4f46e5` (ombre `#312e81`), turquoise `#2dd4bf` (ombre `#0b6b60`, texte `#06302b`), jaune `#fbbf24` pour « à confirmer ». Touches épaisses qui s'enfoncent. Une animation répond toujours à un geste. Ces valeurs, dans `app/index.html`, remplacent les couleurs d'interface et la police décrites plus bas ; le logo ne change pas.
+
 ## 1. Idée de marque
 
 - **Nom :** CVlink. « CV » dit le contenu, « link » dit le geste : un prénom cliquable qui ouvre le profil.

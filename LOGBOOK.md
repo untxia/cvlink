@@ -8,6 +8,21 @@ Most recent entries first.
 
 ---
 
+## 22 December 2026 (night) — "Relief" style, database installed
+
+**Decisions**
+- Style picked out of four: **Relief** (3D keys) with the **large map**, and many animations.
+- "untxia's Project" paused on Supabase to free a slot on the free plan.
+
+**Done**
+- Page rebuilt in five sections: Search, Candidates, Mail, Add, Feedback. The map comes first; profiles are decided one at a time (buttons, swipe or arrow keys).
+- Every animation answers a gesture. They stop when the device asks for reduced motion.
+- Database installed on Supabase, project "cvlink", in Paris. Checked identical to the tested version (`server/scripts/empreinte-base.sql`); 7 isolation checks passed online.
+
+**Still to do**: the sign-in screen. The page is still a demo and writes nothing to the database.
+
+---
+
 ## 22 December 2026 (night) — Getting CVlink ready for the world
 
 **Decision**: prepare other countries now (data, accounts, map, languages), and check each country before selling there.

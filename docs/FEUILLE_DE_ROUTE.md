@@ -25,7 +25,7 @@
 ## Étape 3 — Recherche et assistant
 - [x] Périmètre au choix (rayon en km ou aucun), suggestion d'élargissement — `server/src/distance.ts`.
 - [x] Carte du monde (MapLibre + OpenFreeMap) et recherche de lieu dans tous les pays.
-- [x] Base multi-sociétés écrite et testée (`supabase/migrations/`) ; reste à l'installer sur Supabase.
+- [x] Base multi-sociétés écrite et testée (`supabase/migrations/`) ; installée sur Supabase (Paris) ; reste l'écran de connexion.
 - [ ] Géocodage des candidats à l'import (Base Adresse Nationale en France).
 - [x] Jeu de test fictif : 1000 CV générés, 14 demandes avec les profils attendus (à compléter).
 - [x] Extraction par règles : sections, métiers (ROME + glossaire), habilitations et permis, années d'expérience.

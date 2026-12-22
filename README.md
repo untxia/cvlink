@@ -72,7 +72,8 @@ Présenter des candidats prend du temps et se fait mal :
 | Import depuis un logiciel de gestion (fichiers, export, API) | À faire — voir [intégrations](docs/INTEGRATIONS.md) |
 | Carte du monde, recherche d'une ville dans tous les pays | Prototype |
 | CV en anglais, espagnol, portugais, allemand, italien, néerlandais | Prototype |
-| Base de données et comptes multi-sociétés | Écrits et testés, pas encore installés |
+| Base de données multi-sociétés | Installée et testée |
+| Écran de connexion | À faire |
 | Géocodage des adresses (Base Adresse Nationale) | À faire |
 | Comptes, organisations, liens de fiches privés | À faire |
 | Validation RGPD | À faire avant toute donnée réelle |

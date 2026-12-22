@@ -74,7 +74,8 @@ Presenting candidates takes time and is done poorly:
 | Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |
 | World map, city search in every country | Prototype |
 | CVs in English, Spanish, Portuguese, German, Italian, Dutch | Prototype |
-| Multi-company database and accounts | Written and tested, not installed yet |
+| Multi-company database | Installed and tested |
+| Sign-in screen | To do |
 | Address geocoding | To do |
 | Accounts, organisations, private CV links | To do |
 | GDPR review | To do before any real data |

@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Style Relief
+
+- Page refaite : navigation par rubriques, grande carte inclinée, repères en 3D, sonde de recherche, paquet de profils à garder ou retirer, envol vers le mail, chaîne d'apprentissage. Thème sombre et mouvement réduit gérés.
+- L'agent apprend quand tous les profils d'une demande sont décidés, au passage au mail ou à la copie.
+- Base installée sur Supabase (région `eu-west-3`) ; migrations renommées selon les versions en ligne.
+
 ## [Non publié] — Monde entier
 
 - `supabase/migrations/` remplace `server/db/schema.sql` : comptes, rôles, invitations, 250 pays, RLS, liens privés, stockage des CV, recherche par rayon, pays ou subdivision ; `tests/base.test.ts` (PGlite).

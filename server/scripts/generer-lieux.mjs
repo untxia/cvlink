@@ -36,6 +36,6 @@ const lignesSql = retenus.map((p) => {
   const devise = /^[A-Z]{3}$/.test(p.currencycode) ? q(p.currencycode) : "null";
   return `  (${q(p.iso)}, ${q(noms.of(p.iso))}, ${q(p.name)}, ${devise}, ${/^[a-z]{2,3}$/.test(lang) ? q(lang) : "null"})`;
 });
-writeFileSync(new URL("../../supabase/migrations/20261222000200_pays.sql", import.meta.url),
+writeFileSync(new URL("../../supabase/migrations/20261222004352_pays.sql", import.meta.url),
   `-- Pays du monde (GeoNames, CC BY 4.0). Fichier généré : server/scripts/generer-lieux.mjs\ninsert into public.pays (code, nom_fr, nom_en, devise, langue) values\n${lignesSql.join(",\n")}\non conflict (code) do update set nom_fr = excluded.nom_fr, nom_en = excluded.nom_en, devise = excluded.devise, langue = excluded.langue;\n`);
 console.log(`${lignes.length} villes, ${listePays.length} pays (page), ${lignesSql.length} pays (base), ${alias.size} noms français`);
