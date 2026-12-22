@@ -1,6 +1,6 @@
 /**
- * Extraction du texte d'un CV (étape 2 de docs/FORMATS_CV.md) : PDF avec texte, HTML, texte, Markdown.
- * Non gérés dans cette version, et signalés comme tels : scans/images (OCR), Word/ODT.
+ * Extraction du texte d'un CV (étape 2 de docs/FORMATS_CV.md) : PDF, Word, OpenDocument, HTML, texte, Markdown.
+ * Scans et images : le navigateur du recruteur lit le texte (OCR) et le fournit dans `texteOcr`.
  *
  * Principe de sécurité : le texte extrait est une DONNÉE. Les scripts, styles, commentaires, éléments
  * cachés et texte minuscule sont retirés et signalés ; aucun lien n'est jamais suivi.
@@ -8,17 +8,20 @@
 import { getDocumentProxy } from "unpdf";
 import { parse as parseHtml, type HTMLElement } from "node-html-parser";
 import { SEUIL_VERIFICATION, scoreConfiance } from "./confiance.js";
+import { lireOffice } from "./office.js";
 import { LIMITS, CvRejete, assertAcceptable, decodeUtf8Strict, type DetectedFormat } from "./receive.js";
 import { detectSuspicious } from "../sanitize.js";
 
 export interface ExtractionResult {
-  format: Exclude<DetectedFormat, "inconnu" | "office">;
+  format: "pdf" | "html" | "texte" | "docx" | "odt" | "image";
   text: string;
   pages: number | null;
   /** 0 à 1 : lisibilité de l'extraction. */
   confiance: number;
   /** Signalements à montrer au recruteur (texte caché, scan, colonnes, consigne suspecte…). */
   alertes: string[];
+  /** Vrai si le fichier est une image : il faut lire le texte par OCR. */
+  scan?: boolean;
   /** Vrai si un humain doit relire avant que le CV soit proposé à qui que ce soit. */
   aVerifier: boolean;
 }
@@ -117,15 +120,17 @@ async function extrairePdf(data: Uint8Array): Promise<ExtractionResult> {
   const text = pagesTexte.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
   let confiance = scoreConfiance(text).score;
   let forceVerif = caracteresCaches > 0;
+  let scan = false;
 
   if (text.replace(/\s/g, "").length < MIN_CARACTERES_PAR_PAGE * pdf.numPages) {
-    alertes.push("Peu ou pas de texte extractible : probablement un scan ou une image. L'OCR n'est pas disponible dans cette version.");
+    alertes.push("Peu ou pas de texte extractible : probablement un scan ou une image.");
     confiance = Math.min(confiance, 0.2);
     forceVerif = true;
+    scan = true;
   }
   if (pagesEnColonnes > 0) confiance = Math.max(0, confiance - 0.15);
 
-  return { format: "pdf", text, pages: pdf.numPages, confiance, alertes, aVerifier: forceVerif };
+  return { format: "pdf", text, pages: pdf.numPages, confiance, alertes, aVerifier: forceVerif, scan };
 }
 
 // --- HTML -----------------------------------------------------------------
@@ -177,21 +182,43 @@ function extraireTexte(source: string): ExtractionResult {
 
 // --- Point d'entrée -------------------------------------------------------
 
+function extraireOffice(data: Uint8Array): ExtractionResult {
+  const { format, texte, caches } = lireOffice(data);
+  const alertes = caches > 0 ? [`Texte caché ou écrit en blanc dans le document (${caches} caractères) : CV à relire.`] : [];
+  // Word avec le CV collé en image : pas de texte à lire.
+  if (texte.replace(/\s/g, "").length < MIN_CARACTERES_PAR_PAGE) {
+    throw new CvRejete("illisible", "Ce document Word ne contient presque pas de texte (CV collé en image ?). Enregistrez-le en PDF.");
+  }
+  return { format, text: texte, pages: null, confiance: scoreConfiance(texte).score, alertes, aVerifier: caches > 0 };
+}
+
+const MAX_TEXTE = 200_000;
+
 /**
- * Lit un fichier de CV. Lève `CvRejete` si le fichier est refusé (vide, trop gros, format inconnu…).
+ * Lit un fichier de CV. Lève `CvRejete` si le fichier est refusé (vide, trop gros, format inconnu…),
+ * avec le code `ocr_requis` pour un scan ou une photo sans `texteOcr`.
  * Ne renvoie jamais de texte brut sans score ni signalements.
  */
-export async function extractCv(data: Uint8Array): Promise<ExtractionResult> {
+export async function extractCv(data: Uint8Array, options: { texteOcr?: string } = {}): Promise<ExtractionResult> {
   const format = assertAcceptable(data);
+  const ocr = options.texteOcr?.trim();
 
   let res: ExtractionResult;
-  if (format === "pdf") {
-    res = await extrairePdf(data);
-  } else {
+  if (format === "pdf") res = await extrairePdf(data);
+  else if (format === "office") res = extraireOffice(data);
+  else if (format === "image") res = { format: "image", text: "", pages: 1, confiance: 0, alertes: [], aVerifier: true, scan: true };
+  else {
     const source = decodeUtf8Strict(data);
     if (source === null) throw new CvRejete("illisible", "Encodage non pris en charge (UTF-8 attendu).");
     res = format === "html" ? extraireHtml(source) : extraireTexte(source);
   }
+
+  // Le texte d'OCR n'est accepté que si le fichier est vraiment un scan : il ne remplace jamais un texte lisible.
+  if (res.scan && options.texteOcr !== undefined) {
+    if (!ocr) throw new CvRejete("illisible", "Aucun texte lisible sur ce scan. Essayez une image plus nette.");
+    res = { ...res, text: ocr, confiance: scoreConfiance(ocr).score, alertes: ["Texte lu sur un scan : comparez la fiche avec l'original."], aVerifier: true };
+  }
+  if (res.text.length > MAX_TEXTE) throw new CvRejete("trop_gros", "Texte beaucoup trop long pour un CV.");
 
   // Consignes adressées à une IA et caractères invisibles : le CV part en relecture.
   const suspects = detectSuspicious(res.text);

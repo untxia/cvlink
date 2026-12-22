@@ -46,10 +46,11 @@ describe("détection du type réel", () => {
   it("ne se fie pas à l'extension : un exécutable n'est jamais lu", () => {
     expect(detectFormat(new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03]))).toBe("inconnu"); // MZ (Windows)
     expect(detectFormat(new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x02]))).toBe("inconnu"); // ELF
-    expect(detectFormat(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00]))).toBe("inconnu"); // JPEG
+    expect(detectFormat(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00]))).toBe("image"); // JPEG : lu par OCR
+    expect(detectFormat(enc("{\\rtf1 CV"))).toBe("inconnu");
   });
 
-  it("repère les archives ZIP (Word, ODT) comme non prises en charge", () => {
+  it("repère les archives ZIP (Word, ODT)", () => {
     expect(detectFormat(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14]))).toBe("office");
   });
 
@@ -66,8 +67,8 @@ describe("réception : refus explicites", () => {
     const gros = new Uint8Array(LIMITS.maxBytes + 1).fill(65);
     expect(() => assertAcceptable(gros)).toThrowError(/trop gros/);
   });
-  it("refuse un fichier Word avec un message utile", async () => {
-    await expect(extractCv(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0, 0]))).rejects.toThrowError(/PDF/);
+  it("refuse un fichier Word abîmé", async () => {
+    await expect(extractCv(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0, 0]))).rejects.toMatchObject({ code: "illisible" });
   });
   it("refuse un PDF corrompu", async () => {
     await expect(extractCv(enc("%PDF-1.4\nce n'est pas un vrai pdf"))).rejects.toMatchObject({ code: "illisible" });

@@ -4,7 +4,7 @@
  * et on refuse tout ce qui est trop gros ou que l'on ne sait pas lire.
  */
 
-export type DetectedFormat = "pdf" | "html" | "texte" | "office" | "inconnu";
+export type DetectedFormat = "pdf" | "html" | "texte" | "office" | "image" | "inconnu";
 
 export const LIMITS = {
   /** Taille maximale d'un fichier de CV. */
@@ -13,7 +13,7 @@ export const LIMITS = {
   maxPages: 15,
 } as const;
 
-export type RejectCode = "vide" | "trop_gros" | "format_non_pris_en_charge" | "trop_de_pages" | "illisible";
+export type RejectCode = "vide" | "trop_gros" | "format_non_pris_en_charge" | "trop_de_pages" | "illisible" | "ocr_requis";
 
 export class CvRejete extends Error {
   readonly code: RejectCode;
@@ -46,13 +46,14 @@ export function detectFormat(buf: Uint8Array): DetectedFormat {
   const head = buf.subarray(0, 1024);
   for (let i = 0; i + 5 <= head.length; i++) if (startsWith(head, "%PDF-", i)) return "pdf";
 
-  // Archive ZIP (docx, odt, xlsx, mais aussi n'importe quelle archive) : non prise en charge dans cette version.
+  // Archive ZIP : Word ou OpenDocument, vérifié à l'ouverture (office.ts).
   if (startsWith(buf, "PK\x03\x04")) return "office";
 
-  // Exécutables et formats binaires courants : jamais lus.
-  if (startsWith(buf, "MZ") || startsWith(buf, "\x7fELF") || startsWith(buf, "\xff\xd8\xff") || startsWith(buf, "\x89PNG")) {
-    return "inconnu";
-  }
+  // Photo ou scan : texte lu à part, dans le navigateur du recruteur (OCR).
+  if (startsWith(buf, "\xff\xd8\xff") || startsWith(buf, "\x89PNG")) return "image";
+
+  // Exécutables, ancien Word (.doc) et RTF : jamais lus.
+  if (startsWith(buf, "MZ") || startsWith(buf, "\x7fELF") || startsWith(buf, "\xd0\xcf\x11\xe0") || startsWith(buf, "{\\rtf")) return "inconnu";
 
   // Octets nuls = binaire.
   const sample = buf.subarray(0, Math.min(buf.length, 4096));
@@ -75,11 +76,8 @@ export function assertAcceptable(buf: Uint8Array): DetectedFormat {
     throw new CvRejete("trop_gros", `Fichier trop gros (${Math.round(buf.length / 1024 / 1024)} Mo, maximum ${LIMITS.maxBytes / 1024 / 1024} Mo).`);
   }
   const format = detectFormat(buf);
-  if (format === "office") {
-    throw new CvRejete("format_non_pris_en_charge", "Les fichiers Word/OpenDocument ne sont pas encore pris en charge : exporter en PDF.");
-  }
   if (format === "inconnu") {
-    throw new CvRejete("format_non_pris_en_charge", "Format de fichier non reconnu ou non pris en charge.");
+    throw new CvRejete("format_non_pris_en_charge", "Format non reconnu. Formats lus : PDF, Word (.docx), OpenDocument (.odt), image, HTML, texte. Pour un ancien fichier .doc, enregistrez-le en .docx ou en PDF.");
   }
   return format;
 }

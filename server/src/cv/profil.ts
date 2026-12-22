@@ -17,7 +17,7 @@ export const ExperienceSchema = z.object({
 
 export const ProfilCanoniqueSchema = z.object({
   source: z.object({
-    type: z.enum(["pdf", "html", "texte", "json-resume", "ats"]),
+    type: z.enum(["pdf", "docx", "odt", "image", "html", "texte", "json-resume", "ats"]),
     fichier: texte(200).optional(),
     /** 0 à 1. 0.95 pour un format structuré lu sans IA ; le score d'extraction sinon. */
     confiance: z.number().min(0).max(1),
