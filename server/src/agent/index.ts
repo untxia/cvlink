@@ -4,6 +4,7 @@
  */
 export * from "./texte.js";
 export * from "./referentiel.js";
+export * from "./langues.js";
 export * from "./extraction.js";
 export * from "./demande.js";
 export * from "./moteur.js";

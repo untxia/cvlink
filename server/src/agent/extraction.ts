@@ -7,6 +7,7 @@
  * pour la base sécurisée ; elles ne servent jamais à chercher et ne sont jamais affichées.
  */
 import { habilitationsDansTexte, metiersDansTexte, permisDansTexte, type Habilitation, type Permis } from "./referentiel.js";
+import { detecterLangue, francisser, type Langue } from "./langues.js";
 import { norm } from "./texte.js";
 
 export interface ExperienceLue {
@@ -37,6 +38,8 @@ export interface Disponibilite {
 }
 
 export interface ProfilAgent {
+  /** Langue du CV reconnue. */
+  langue: Langue;
   prenom: string;
   nom: string;
   /** false : prénom et nom peut-être inversés, à vérifier par un humain. */
@@ -222,13 +225,15 @@ export function lireCv(
 ): ProfilAgent {
   const glossaire = options.glossaire ?? new Map<string, string>();
   const aujourdHui = options.aujourdHui ?? new Date();
-  const brut = String(texte ?? "").replace(/\r/g, "");
+  const original = String(texte ?? "").replace(/\r/g, "");
+  const langue = detecterLangue(original);
+  const brut = francisser(original, langue);
   const lignes = brut.split("\n").map((l) => l.replace(/^[\s•·▪●■◦*–-]+/, "").trimEnd());
 
   // Identité et coordonnées (pour la base sécurisée, jamais pour chercher)
-  const email = brut.match(RE_EMAIL)?.[0] ?? "";
-  const telephone = brut.match(RE_TEL)?.[0] ?? "";
-  const cpv = brut.match(RE_CP_VILLE);
+  const email = original.match(RE_EMAIL)?.[0] ?? "";
+  const telephone = original.match(RE_TEL)?.[0] ?? "";
+  const cpv = original.match(RE_CP_VILLE);
   const { prenom, nom, sur: prenomSur } = lireIdentite(brut, lignes, glossaire);
 
   // Sections et expériences
@@ -331,7 +336,7 @@ export function lireCv(
   confiance = Math.min(1, Math.round(confiance * 100) / 100);
 
   return {
-    prenom, nom, prenomSur,
+    langue, prenom, nom, prenomSur,
     contact: { email, telephone, codePostal: cpv?.[1] ?? "", ville: cpv?.[2]?.trim() ?? "" },
     poste_vise, metiers, experiences, habilitations, permis, competences, disponibilite, annees_total,
     texte: brut, confiance, intitulesInconnus,

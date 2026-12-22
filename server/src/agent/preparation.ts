@@ -5,6 +5,7 @@
  */
 import { findResidualPii, sanitizeCvText } from "../sanitize.js";
 import { lireDemande } from "./demande.js";
+import { LANGUES } from "./langues.js";
 import { lireCv, SEUIL_VERIFICATION_AGENT, type ProfilAgent } from "./extraction.js";
 import { glossaireVersCarte, rechercher, type Equivalence } from "./moteur.js";
 import { metierParId, metiersDansTexte } from "./referentiel.js";
@@ -65,14 +66,15 @@ export function preparerFiche(
   const experiences: [string, string, string][] = profil.experiences.slice(0, 3).map((e) => {
     const lib = e.metier ? metierParId(e.metier)?.libelle ?? "Métier à préciser" : "Métier à préciser";
     const an = (x: string) => (x.includes("/") ? x.split("/")[1]! : x);
-    return [`${an(e.debut)} – ${an(e.fin)}`, lib, missionsSures(e.missions, interdits)];
+    return [`${an(e.debut)} – ${an(e.fin)}`, lib, profil.langue === "fr" ? missionsSures(e.missions, interdits) : ""];
   });
   if (experiences.some((e) => e[1] === "Métier à préciser")) alertes.push("Un intitulé de poste n'a pas été reconnu.");
 
   const competences = [
     ...profil.habilitations.map((h) => h.libelle.replace(/ \(.*\)$/, "")),
     ...profil.permis.map((p) => `Permis ${p.categorie}`),
-    ...profil.competences.filter((c) => c.length <= 40 && !/caces|permis|habilitation|disponib|\bsst\b/.test(norm(c)) && phraseSure(c, interdits)),
+    // CV étranger : les textes libres ne sont ni traduits ni affichés, seulement ce qui est reconnu.
+    ...(profil.langue === "fr" ? profil.competences : []).filter((c) => c.length <= 40 && !/caces|permis|habilitation|disponib|\bsst\b/.test(norm(c)) && phraseSure(c, interdits)),
   ].slice(0, 4);
 
   const d = profil.disponibilite;
@@ -95,6 +97,7 @@ export function preparerFiche(
       if (manque.length) alertes.push(`À confirmer pour ce besoin : ${manque.join(", ")}.`);
     } else alertes.push("Ce parcours ne correspond pas au besoin indiqué.");
   }
+  if (profil.langue !== "fr") alertes.push(`CV en ${LANGUES[profil.langue]} lu par règles : faites relire la fiche.`);
   if (profil.confiance < SEUIL_VERIFICATION_AGENT) alertes.push("CV difficile à lire : vérifiez toute la fiche.");
   if (dispo === "À confirmer") alertes.push("Disponibilité à confirmer.");
 

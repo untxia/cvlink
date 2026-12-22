@@ -4,6 +4,7 @@
  * sur ce que l'agent devine du texte libre.
  */
 import { lireDisponibilite } from "./extraction.js";
+import { detecterLangue, francisser } from "./langues.js";
 import { habilitationsDansTexte, metierParId, metiersDansTexte, permisDansTexte } from "./referentiel.js";
 import { mots, norm } from "./texte.js";
 
@@ -31,7 +32,8 @@ export function lireDemande(
   texte: string,
   options: { glossaire?: ReadonlyMap<string, string>; aujourdHui?: Date } = {},
 ): Demande {
-  const t = String(texte ?? "");
+  const original = String(texte ?? "");
+  const t = francisser(original, detecterLangue(original));
   const n = norm(t);
   const glossaire = options.glossaire ?? new Map<string, string>();
   const aujourdHui = options.aujourdHui ?? new Date();
@@ -61,5 +63,5 @@ export function lireDemande(
   const motsCles = mots(t).filter((w) => !/^\d+$/.test(w));
   const termesInconnus = metiers.length ? [] : [...new Set(motsCles.filter((w) => !connus.has(w) && w.length > 3))].slice(0, 5);
 
-  return { texte: t, metiers, habilitations, permis, experienceMin, debut, motsCles, termesInconnus };
+  return { texte: original, metiers, habilitations, permis, experienceMin, debut, motsCles, termesInconnus };
 }

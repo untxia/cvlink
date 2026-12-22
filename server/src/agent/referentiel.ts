@@ -144,7 +144,8 @@ export interface MetierTrouve {
   terme: string;
 }
 
-const enMots = (s: string) => " " + norm(s).replace(/[^a-z0-9']+/g, " ").trim() + " ";
+/** Mots séparés par un espace, pluriel simple retiré (« 2 caristes », « aides-soignants »). */
+const enMots = (s: string) => " " + norm(s).replace(/[^a-z0-9']+/g, " ").replace(/([a-z]{3,})[sx](?= |$)/g, "$1").trim() + " ";
 
 /**
  * Métiers cités dans un texte, dans l'ordre où ils apparaissent. L'appellation la plus longue
@@ -191,6 +192,7 @@ export interface Habilitation {
   preuve: string;
 }
 
+const RE_CHARIOT_ETRANGER = /fork-?\s?lift (?:licen[cs]e|certificat\w+|ticket)|osha forklift|(?:carnet|certificado) de carretiller[oa]|certificado de empilhad\w+|(?:gabel)?staplerschein|patentino (?:del? )?(?:muletto|carrell\w+)|heftruck(?:certificaat|attest|bewijs)/;
 const CAT_R489 = ["1a", "1b", "2a", "2b", "1", "2", "3", "4", "5", "6", "7"];
 
 /** Habilitations trouvées dans un texte : CACES (R489, R486, R482, R490), SST, habilitations électriques, FIMO/FCO… */
@@ -231,6 +233,8 @@ export function habilitationsDansTexte(texte: string): Habilitation[] {
     if (/\badr\b/.test(l) && /matiere|dangereu|transport|certificat/.test(l)) add("adr", "ADR (matières dangereuses)", ligneBrute);
     if (/haccp/.test(l)) add("haccp", "HACCP (hygiène alimentaire)", ligneBrute);
     if (/travail en hauteur|harnais/.test(l)) add("travail-hauteur", "Travail en hauteur", ligneBrute);
+    // Certificat étranger de conduite de chariot : signalé, jamais compté comme un CACES.
+    if (RE_CHARIOT_ETRANGER.test(l)) add("chariot-etranger", "Certificat cariste étranger", ligneBrute);
     if (/\baipr\b/.test(l)) add("aipr", "AIPR (travaux près des réseaux)", ligneBrute);
   }
   return [...out.values()];
