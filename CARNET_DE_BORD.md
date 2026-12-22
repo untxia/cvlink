@@ -8,6 +8,21 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 (nuit) — CVlink se prépare au monde entier
+
+**Décision** : préparer dès maintenant les autres pays (données, comptes, carte, langues), tout en vérifiant chaque pays avant de l'ouvrir à la vente.
+
+**Fait**
+- **Base multi-sociétés** (`supabase/migrations/`) : comptes, invitations, trois rôles, pays, langue, devise, liens privés, effacement automatique. 28 tests : une société ne voit jamais les données d'une autre. **Pas encore installée sur Supabase.**
+- **Agent en sept langues** : français, anglais, espagnol, portugais, allemand, italien, néerlandais. 600 CV étrangers fictifs testés. Un certificat étranger n'est jamais compté comme un CACES.
+- **Carte du monde gratuite et sans clé**, recherche d'une ville dans tous les pays, bouton « Autour de moi », recherche par pays.
+- Corrigé : « 2 caristes » (au pluriel) n'était pas compris.
+- Relevé mondial des [bibliothèques de CV](docs/BIBLIOTHEQUES_CV.md).
+
+**À savoir** : les CV de test sont écrits par nous. L'interface reste en français. Aucun pays n'est marqué « ouvert » tant que sa loi et ses habilitations n'ont pas été vérifiées.
+
+---
+
 ## 22 décembre 2026 — L'agent interne fonctionne
 
 **Décisions**

@@ -27,6 +27,13 @@ Quand CVlink est proposé à des organisations clientes, **l'organisation est re
 - **Non-discrimination.** L'IA n'utilise que des critères professionnels ; âge, sexe, origine, situation familiale, santé et lieu de vie sont exclus de la sélection (le rayon kilométrique est un critère opérationnel de la mission).
 - **Sécurité.** Hébergement en UE, accès par identifiant, liens de CV à jeton aléatoire, journal d'accès, clés API hors du dépôt.
 
+## Services de carte (gratuits, sans clé)
+
+- **OpenFreeMap** (fond de carte) et **jsDelivr** (programme de carte) reçoivent l'adresse IP du recruteur et la zone affichée.
+- **Photon** reçoit seulement le nom du lieu de mission tapé, quand il n'est pas trouvé parmi les villes déjà chargées. Jamais l'adresse d'un candidat.
+- La position (« Autour de moi ») est arrondie à environ 1 km et reste dans le navigateur ; le fond de carte affiché révèle toutefois la zone.
+- Ces services sont offerts sans garantie. Avant la vente : héberger la carte et la recherche de lieux, ou prendre une offre avec engagement.
+
 ## Points à valider avant la mise en service
 
 1. **Base légale** et information des candidats : mention dans le dossier d'inscription ou la politique de confidentialité de l'organisation que le profil peut être présenté à des entreprises clientes sous forme résumée (prénom seul, sans coordonnées). Vérifier si un **consentement** est requis pour une présentation sous forme de lien.

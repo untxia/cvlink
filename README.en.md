@@ -72,7 +72,10 @@ Presenting candidates takes time and is done poorly:
 | Small local similarity model, full ROME import | To do |
 | Reading scans (OCR), Word, interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |
 | Import from applicant tracking software (files, export, API) | To do — see [integrations](docs/INTEGRATIONS.md) |
-| Address geocoding (French national address base), real map | To do |
+| World map, city search in every country | Prototype |
+| CVs in English, Spanish, Portuguese, German, Italian, Dutch | Prototype |
+| Multi-company database and accounts | Written and tested, not installed yet |
+| Address geocoding | To do |
 | Accounts, organisations, private CV links | To do |
 | GDPR review | To do before any real data |
 

@@ -16,8 +16,9 @@ Ce dossier ne remplace pas le prototype (`app/`) : il contient les briques qui d
 | `src/cv/confiance.ts` | Score de confiance de la lecture (0 à 1) ; sous 0,6 le CV part en file de vérification. |
 | `src/cv/profil.ts` | Profil canonique (schéma Zod commun à tous les formats). |
 | `src/cv/jsonResume.ts` | Import **JSON Resume** sans IA, champs absents laissés vides (jamais inventés). |
-| `db/schema.sql` | PostgreSQL + pgvector, cloisonnement par organisation (RLS), journal, liens privés. |
-| `tests/` | 171 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
+| `../supabase/migrations/` | Base PostgreSQL : comptes, rôles, cloisonnement (RLS), pays, liens privés, stockage. |
+| `src/agent/langues.ts` | Lecture des CV et des demandes en six langues étrangères. |
+| `tests/` | 218 tests : nettoyage, filtre, fiche, lecture des 6 PDF fictifs du dépôt, PDF et HTML piégés générés à la volée. |
 
 ## Lancer
 
@@ -33,7 +34,7 @@ npm test
 - **Les noms, employeurs et lieux ne se devinent pas.** Le nettoyage retire ceux qu'on lui **fournit** (issus de la fiche source ou de l'extraction). Un nom propre absent de ces listes passe. C'est pourquoi la sortie de l'IA est **aussi** validée (`fiche.ts`) et relue par un humain.
 - Les motifs (téléphone, adresse, date de naissance…) sont adaptés aux CV **français**. D'autres pays demanderont d'autres motifs.
 - Le nettoyage est volontairement prudent : en cas de doute il retire. Des faux positifs sont possibles (une rue citée dans une mission, par exemple) ; la relecture humaine reste obligatoire.
-- `db/schema.sql` a été appliqué et vérifié sur **PGlite** (PostgreSQL embarqué avec pgvector) : le schéma passe, le cloisonnement par organisation refuse bien les lectures et écritures croisées, la contrainte « prénom seul » joue. Ce n'est **pas** un serveur PostgreSQL réel : à rejouer sur une base de développement (Supabase UE, par exemple) avant toute donnée réelle, et le rôle de connexion du serveur ne doit pas contourner la sécurité au niveau des lignes (`BYPASSRLS`, superutilisateur).
+- La base (`../supabase/migrations/`) a été appliqué et vérifié sur **PGlite** (PostgreSQL embarqué) : le schéma passe, le cloisonnement par organisation refuse bien les lectures et écritures croisées, la contrainte « prénom seul » joue. Ce n'est **pas** un serveur PostgreSQL réel : à rejouer sur une base de développement (Supabase UE, par exemple) avant toute donnée réelle, et le rôle de connexion du serveur ne doit pas contourner la sécurité au niveau des lignes (`BYPASSRLS`, superutilisateur).
 - Aucune donnée réelle, aucune clé : `.env.example` liste ce qui sera nécessaire plus tard.
 
 ### Limites de la lecture des CV

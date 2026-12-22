@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Monde entier
+
+- `supabase/migrations/` remplace `server/db/schema.sql` : comptes, rôles, invitations, 250 pays, RLS, liens privés, stockage des CV, recherche par rayon, pays ou subdivision ; `tests/base.test.ts` (PGlite).
+- `server/src/agent/langues.ts` : détection et lecture de six langues étrangères ; les textes libres étrangers ne sont jamais affichés dans la fiche.
+- Page : carte MapLibre + OpenFreeMap, villes GeoNames (`app/lieux.js`), petites communes via Photon, position, zone « pays », six candidats fictifs hors de France. Le schéma simplifié reste affiché si la carte ne charge pas.
+- Corrigé : pluriels des métiers non reconnus. 218 tests.
+
 ## [Non publié] — Agent interne par règles
 
 - `server/src/agent/` : 55 métiers et leurs voisins, CACES, habilitations, permis ; lecture des CV et des demandes ; fiche anonyme ; propositions avec critères prouvés ; tri appris (réentraîné à partir de 30 décisions, adopté seulement s'il fait au moins aussi bien).
