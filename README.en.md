@@ -70,7 +70,9 @@ Presenting candidates takes time and is done poorly:
 | CV cleaning, reading PDF / HTML / text / JSON Resume, area filter (radius, départements, regions), database schema | Done — [`server/`](server/README.md), 171 tests |
 | Rule-based in-house agent: CV reading, anonymous card, proven proposals, learned ranking | Done — [`server/src/agent/`](server/src/agent/), built into the page |
 | Small local similarity model, full ROME import | To do |
-| Company space: account, CV folder import, cards to approve, search | Live, to be tried with fictional CVs — [`app/espace.html`](app/espace.html) |
+| Company space: account, CV folder import, cards to approve, search | Ready, closed for now (accounts locked) — [`docs/COMPTES.md`](docs/COMPTES.md) |
+| Settings, day and night mode, five palettes | Live |
+| Accessibility (keyboard, screen reader, larger text, contrast) | Live, human audit still to do — [`docs/ACCESSIBILITE.md`](docs/ACCESSIBILITE.md) |
 | Reading Word, OpenDocument, saved emails, scans and photos | Done |
 | Mailbox: one receiving address per company | Coded and tried, waiting for a domain and a Brevo key |
 | Interactive CVs, ATS exports | To do — see [formats](docs/FORMATS_CV.md) |

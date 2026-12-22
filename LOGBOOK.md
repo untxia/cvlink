@@ -8,6 +8,20 @@ Most recent entries first.
 
 ---
 
+## 22 December 2026 (morning) — Vivid colours, day and night, settings, accessibility
+
+**Decisions**
+- Colours were too dull: five vivid palettes to choose from, Lagoon by default.
+- All accounts stay closed, company space included, until Christophe gives the go-ahead.
+
+**Done**
+- **Day and night**: one button at the top of every page; the map follows.
+- **Settings**: colours, text size, contrast, animations, starting place and distance, number of profiles, mail text and signature, agent learning.
+- **Accessibility**: keyboard, screen readers, larger text. Automatic checks show no error; a human audit is still to do (`docs/ACCESSIBILITE.md`).
+- **Lock**: closed on the pages and in the database.
+
+---
+
 ## 22 December 2026 (night) — Compare, with the agent, and sign-in screen
 
 **Decisions**

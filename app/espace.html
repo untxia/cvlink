@@ -9,15 +9,23 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://ilnyyhclmvxksqlnzxvr.supabase.co https://cdn.jsdelivr.net https://geo.api.gouv.fr data: blob:; form-action 'self'; base-uri 'none'">
 <link rel="icon" href="../assets/logo-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="couleurs.css">
 <link rel="stylesheet" href="espace.css">
+<script src="reglages.js"></script>
 </head>
 <body>
+<a class="evitement" href="#message">Aller au contenu</a>
 <div class="wrap">
   <header>
     <a href="index.html" aria-label="Voir la démo CVlink"><img src="../assets/logo.png" alt="CVlink" width="176" height="48"></a>
-    <button class="btn ghost sm" id="sortir" type="button" hidden>Se déconnecter</button>
+    <div class="actions-tete"><button class="jn" type="button" data-jour-nuit aria-label="Changer de mode"><svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M5 19l1.7-1.7M17.3 6.7L19 5"/></svg><svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button><button class="btn ghost sm" id="sortir" type="button" hidden>Se déconnecter</button></div>
   </header>
-  <p class="status" id="message" role="status" aria-live="polite"></p>
+  <p class="status" id="message" role="status" aria-live="polite" tabindex="-1"></p>
+  <main class="bloc etroit" id="m-ferme" hidden>
+    <h1>Espace société fermé</h1>
+    <p>Les comptes ne sont pas encore ouverts. Vous pouvez déjà essayer CVlink avec des candidats fictifs.</p>
+    <p><a href="index.html">Essayer la démo</a></p>
+  </main>
   <noscript>Cette page a besoin de JavaScript.</noscript>
 
   <main id="m-compte" hidden>
@@ -105,6 +113,7 @@
   </main>
 </div>
 <dialog id="fiche" aria-labelledby="fiche-nom"><div id="fiche-corps"></div></dialog>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script type="module" src="espace.js"></script>
 </body>

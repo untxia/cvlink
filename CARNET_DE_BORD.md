@@ -8,6 +8,20 @@ Les entrées les plus récentes sont en haut.
 
 ---
 
+## 22 décembre 2026 (matin) — Couleurs vives, jour et nuit, réglages, accessibilité
+
+**Décisions**
+- Les couleurs étaient trop ternes : cinq palettes vives au choix, Lagon par défaut.
+- Tous les comptes restent fermés, y compris l'Espace société, jusqu'au feu vert de Christophe.
+
+**Fait**
+- **Jour et nuit** : un bouton en haut, sur toutes les pages ; la carte suit.
+- **Réglages** : couleurs, taille du texte, contraste, animations, lieu et distance de départ, nombre de profils, texte et signature du mail, apprentissage de l'agent.
+- **Accessibilité** : clavier, lecteurs d'écran, texte agrandi. Contrôles automatiques sans erreur ; l'audit humain reste à faire (`docs/ACCESSIBILITE.md`).
+- **Verrou** : fermé sur les pages et dans la base.
+
+---
+
 ## 22 décembre 2026 (nuit) — Comparer, avec l'agent, et écran de connexion
 
 **Décisions**

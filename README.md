@@ -68,7 +68,7 @@ Présenter des candidats prend du temps et se fait mal :
 | Nettoyage des CV, lecture PDF / HTML / texte / JSON Resume, zone (rayon, départements, régions), schéma de base | Fait — [`server/`](server/README.md), 171 tests |
 | Agent interne par règles : lecture de CV, fiche anonyme, propositions prouvées, tri appris | Fait — [`server/src/agent/`](server/src/agent/), intégré à la page |
 | Petit modèle local de similarité, import complet du ROME | À faire |
-| Espace société : compte, import d'un dossier de CV, fiches à valider, recherche | En service, à tester avec des CV fictifs — [`app/espace.html`](app/espace.html) |
+| Espace société : compte, import d'un dossier de CV, fiches à valider, recherche | Prêt, fermé pour l'instant (comptes bloqués) — [`docs/COMPTES.md`](docs/COMPTES.md) |
 | Lecture de Word, OpenDocument, mails enregistrés, scans et photos | Fait |
 | Boîte mail : adresse de réception par société | Codé et essayé, attend un domaine et une clé Brevo |
 | CV interactifs, exports d'ATS | À faire — voir [formats](docs/FORMATS_CV.md) |
@@ -78,6 +78,8 @@ Présenter des candidats prend du temps et se fait mal :
 | Base de données multi-sociétés | Installée et testée |
 | Comparer plusieurs candidats, avec l'avis de l'agent | Prototype |
 | Écran de connexion au style de la page | Prêt, désactivé |
+| Réglages, mode jour et nuit, cinq palettes | En service |
+| Accessibilité (clavier, lecteur d'écran, texte agrandi, contraste) | En service, audit humain à faire — [`docs/ACCESSIBILITE.md`](docs/ACCESSIBILITE.md) |
 | Position des candidats, à la commune (France) | Fait |
 | Liens de fiches privés dans le mailing | Prêts dans la base, page à faire |
 | Validation RGPD | À faire avant toute donnée réelle |

@@ -4,7 +4,9 @@ import { lireScan } from "./ocr.js";
 const BASE = "https://ilnyyhclmvxksqlnzxvr.supabase.co";
 // Clé publique, faite pour être visible : seule, elle ne donne accès à aucune donnée.
 const CLE = "sb_publishable_EARxRsLmLbFrcYr2ydkPxw_d7SPwo9J";
-const sb = window.supabase.createClient(BASE, CLE);
+// Réglage commun à toutes les pages (config.js). Le vrai verrou est dans la base : prive.ouverture.
+const OUVERT = window.CVLINK_CONFIG?.comptesActifs === true;
+const sb = OUVERT ? window.supabase.createClient(BASE, CLE) : null;
 const $ = (id) => document.getElementById(id);
 const PAGE = 30;
 let societe = null, societes = [], mode = "connexion", decalage = 0, importEnCours = false, recherche = 0;
@@ -334,7 +336,8 @@ async function afficherMail() {
   $("mail").replaceChildren(...bloc);
 }
 
-sb.auth.onAuthStateChange((evenement, session) => {
+if (!OUVERT) $("m-ferme").hidden = false;
+else sb.auth.onAuthStateChange((evenement, session) => {
   // Hors de ce rappel, comme demandé par Supabase : un appel ici bloquerait la page.
   setTimeout(() => {
     if (evenement === "PASSWORD_RECOVERY") { choisirMode("nouveau"); montrer("m-compte"); }

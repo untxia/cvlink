@@ -110,6 +110,7 @@ beforeAll(async () => {
     create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text); alter table storage.objects enable row level security;`);
   const dossier = new URL("../../supabase/migrations/", import.meta.url);
   for (const f of readdirSync(dossier).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(f, dossier), "utf8"));
+  await db.exec("update prive.ouverture set inscriptions = true");
   await db.query("insert into auth.users values ($1,'a@exemple.fr',now()),($2,'b@exemple.fr',now())", [A, B]);
   orgA = (await comme<{ id: string }>(A, "select creer_organisation('Agence A','FR') id"))[0]!.id;
   orgB = (await comme<{ id: string }>(B, "select creer_organisation('Agence B','FR') id"))[0]!.id;

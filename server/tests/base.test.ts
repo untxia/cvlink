@@ -29,6 +29,9 @@ beforeAll(async () => {
     create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
     alter table storage.objects enable row level security; grant usage on schema storage to authenticated, anon; grant all on storage.objects to authenticated, anon;`);
   for (const f of readdirSync(dossier).filter((x) => x.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(f, dossier), "utf8"));
+  // Verrou fermé par défaut : aucun compte, quel que soit le chemin.
+  await expect(db.query("insert into auth.users values ($1,'z@exemple.fr',now())", [A])).rejects.toThrow(/pas encore ouverts/);
+  await db.exec("update prive.ouverture set inscriptions = true");
   await db.query("insert into auth.users values ($1,'a@exemple.fr',now()),($2,'b@exemple.be',now()),($3,'l@exemple.fr',now())", [A, B, L]);
   orgA = (await comme<{ id: string }>(A, "select creer_organisation('Agence A','FR') id"))[0]!.id;
   orgB = (await comme<{ id: string }>(B, "select creer_organisation('Bureau B','be','nl') id"))[0]!.id;
@@ -88,6 +91,9 @@ describe("cloisonnement entre sociétés", () => {
 });
 
 describe("comptes et rôles", () => {
+  it("personne ne peut ouvrir les inscriptions depuis le navigateur", async () => {
+    for (const u of [A, null]) await expect(comme(u, "update prive.ouverture set inscriptions = true")).rejects.toThrow(/permission denied/);
+  });
   it("invitation : seulement pour l'adresse invitée, une seule fois", async () => {
     const [inv] = await comme<{ id: string }>(A, "select id from invitations");
     await expect(comme(B, "select accepter_invitation($1)", [inv!.id])).rejects.toThrow(/introuvable/);

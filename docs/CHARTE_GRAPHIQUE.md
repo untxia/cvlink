@@ -4,7 +4,7 @@ Identité visuelle de **CVlink** : logo, couleurs, typographie, effets, mouvemen
 
 CVlink est un produit **indépendant**. Son identité (tuile indigo, lettres indigo et turquoise) est propre et ne reprend aucun élément d'une autre marque.
 
-> **Interface, depuis décembre 2026 : style « Relief ».** Police Bricolage Grotesque ; fond menthe `#d9f3ee`, encre `#1e1b4b`, indigo `#4f46e5` (ombre `#312e81`), turquoise `#2dd4bf` (ombre `#0b6b60`, texte `#06302b`), jaune `#fbbf24` pour « à confirmer ». Touches épaisses qui s'enfoncent. Une animation répond toujours à un geste. Ces valeurs, dans `app/index.html`, remplacent les couleurs d'interface et la police décrites plus bas ; le logo ne change pas.
+> **Interface, depuis décembre 2026 : style « Relief », couleurs vives.** Touches épaisses qui s'enfoncent ; une animation répond toujours à un geste. Cinq palettes au choix, chacune de jour et de nuit : **Lagon** (par défaut : fond `#3fe0cd`, violet `#5a22f0`, jaune `#ffcf24`), Soleil, Corail, Lavande, Menthe. Les valeurs sont dans `app/couleurs.css`, produit par `server/scripts/generer-couleurs.mjs`, qui refuse un contraste de texte sous 4,5:1 : modifier le script, pas le fichier. Elles remplacent les couleurs d'interface et la police décrites plus bas. Le logo ne change pas ; il est posé sur une plaque blanche.
 
 ## 1. Idée de marque
 
@@ -120,4 +120,4 @@ Dans l'interface (boutons, cartes), rester **plat** : les effets 3D sont réserv
 - L'information ne passe jamais par la couleur seule : la disponibilité s'écrit en toutes lettres.
 - Mise en page en une colonne sur téléphone, sans défilement horizontal de la page.
 
-Un audit d'accessibilité complet (lecteur d'écran, clavier) reste à faire avant tout déploiement réel.
+État et reste à faire : [`ACCESSIBILITE.md`](ACCESSIBILITE.md). Un audit humain reste nécessaire avant la vente.

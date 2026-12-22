@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié] — Réglages, couleurs, accessibilité, verrou des comptes
+
+- Rubrique Réglages (`app/reglages.js`) : apparence, accessibilité, recherche, mail, agent ; gardés dans le navigateur.
+- `app/couleurs.css`, produit par `server/scripts/generer-couleurs.mjs` : 5 palettes, jour et nuit, contrastes vérifiés.
+- Accessibilité : `docs/ACCESSIBILITE.md`.
+- Comptes fermés : `app/espace.html` suit `comptesActifs` ; verrou en base (migration `verrou_inscriptions`).
+- Corrigé : un besoin d'un seul mot court (« Cariste ») était refusé sur la page. 250 tests.
+
 ## [Non publié] — Comparer et connexion
 
 - Comparaison de profils, avec avis de l'agent : `comparer()` et `tests/comparaison.test.ts`.
